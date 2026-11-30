@@ -180,21 +180,14 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                 <span className="font-space-grotesk text-headline-sm uppercase tracking-wider text-inverse-surface font-bold">
                   PANTRY PAL
                 </span>
-                <span className="hidden sm:inline-flex bg-volt text-volt-dark px-2.5 py-0.5 rounded-full font-space-grotesk text-[10px] font-bold tracking-widest uppercase">
-                  SMART PANTRY v2.4
-                </span>
               </div>
 
               <div className="flex items-center gap-3 sm:gap-4 text-on-surface-variant text-xs sm:text-label-md">
-                <span className="inline-flex items-center gap-1.5 bg-surface-container-low px-2.5 py-1 rounded-full border border-outline-variant/40">
-                  <span className="w-2 h-2 rounded-full bg-volt animate-pulse" />
-                  <span className="font-medium">Cloud Sync Active</span>
-                </span>
                 {onBack && (
                   <button
                     type="button"
                     onClick={onBack}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-outline-variant/50 bg-surface-container-low hover:bg-surface-container text-on-surface font-medium transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant/50 bg-surface-container-low hover:bg-surface-container text-on-surface font-medium transition-colors"
                   >
                     <Icon name="arrow_back" className="text-[15px]" />
                     <span>Back to home</span>
@@ -212,19 +205,6 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                 <div className="absolute -left-16 bottom-0 w-80 h-80 bg-volt/5 rounded-full blur-2xl pointer-events-none" />
 
                 <div className="relative z-10 space-y-7">
-                  {/* Category badges */}
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <span className="bg-white/10 text-volt px-3 py-1 rounded-full font-space-grotesk text-xs uppercase tracking-wider font-semibold border border-volt/20">
-                      Nutrient Optimization
-                    </span>
-                    <span className="bg-white/10 text-surface-bright px-3 py-1 rounded-full font-space-grotesk text-xs uppercase tracking-wider font-semibold border border-white/10">
-                      Smart Expiry Alerts
-                    </span>
-                    <span className="bg-white/10 text-surface-bright px-3 py-1 rounded-full font-space-grotesk text-xs uppercase tracking-wider font-semibold border border-white/10">
-                      Zero Food Waste
-                    </span>
-                  </div>
-
                   {/* Hero Headline & Identity */}
                   <div className="space-y-4">
                     <div className="w-16 h-16 bg-surface-container-lowest rounded-2xl p-2.5 flex items-center justify-center shadow-lg border border-white/20">
@@ -237,7 +217,7 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                     <h1 className="font-space-grotesk text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight max-w-xl">
                       Eat smarter, waste zero, track nutrients.
                     </h1>
-                    <p className="text-secondary-fixed-dim text-sm sm:text-base leading-relaxed max-w-lg">
+                    <p className="text-white text-sm sm:text-base leading-relaxed max-w-lg">
                       Organize your daily fuel with surgical precision. Synchronize your pantry
                       inventory, stop spoilage before it happens, and balance daily nutrition
                       effortlessly.
@@ -248,7 +228,7 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                     {/* Metric 1 */}
                     <div className="bg-white/5 backdrop-blur-md rounded-xl p-4 space-y-2 border border-white/10">
-                      <div className="flex items-center justify-between text-secondary-fixed-dim font-space-grotesk text-xs uppercase tracking-wider font-semibold">
+                      <div className="flex items-center justify-between text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold">
                         <span>Macro Balance</span>
                         <Icon name="donut_large" className="text-volt text-[18px]" />
                       </div>
@@ -256,12 +236,12 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                       <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
                         <div className="bg-volt h-full w-[94%]" />
                       </div>
-                      <div className="text-xs text-secondary-fixed-dim pt-0.5">Optimal nutrition ratio</div>
+                      <div className="text-xs text-white/80 pt-0.5">Optimal nutrition ratio</div>
                     </div>
 
                     {/* Metric 2 */}
                     <div className="bg-white/5 backdrop-blur-md rounded-xl p-4 space-y-2 border border-white/10">
-                      <div className="flex items-center justify-between text-secondary-fixed-dim font-space-grotesk text-xs uppercase tracking-wider font-semibold">
+                      <div className="flex items-center justify-between text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold">
                         <span>Fresh Produce</span>
                         <Icon name="eco" className="text-volt text-[18px]" />
                       </div>
@@ -269,12 +249,12 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                       <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
                         <div className="bg-white h-full w-[80%]" />
                       </div>
-                      <div className="text-xs text-secondary-fixed-dim pt-0.5">Peak freshness window</div>
+                      <div className="text-xs text-white/80 pt-0.5">Peak freshness window</div>
                     </div>
 
                     {/* Metric 3 */}
                     <div className="bg-white/5 backdrop-blur-md rounded-xl p-4 space-y-2 border border-white/10">
-                      <div className="flex items-center justify-between text-secondary-fixed-dim font-space-grotesk text-xs uppercase tracking-wider font-semibold">
+                      <div className="flex items-center justify-between text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold">
                         <span>Zero-Waste</span>
                         <Icon name="local_fire_department" className="text-volt text-[18px]" />
                       </div>
@@ -282,7 +262,7 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                       <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
                         <div className="bg-volt h-full w-[100%]" />
                       </div>
-                      <div className="text-xs text-secondary-fixed-dim pt-0.5">Continuous active streak</div>
+                      <div className="text-xs text-white/80 pt-0.5">Continuous active streak</div>
                     </div>
                   </div>
                 </div>
@@ -325,10 +305,6 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                 <div className="max-w-md w-full mx-auto space-y-6">
                   {/* Section Title */}
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-primary font-space-grotesk text-xs uppercase tracking-wider font-semibold">
-                      <Icon name={!isSignUp ? 'lock' : 'verified'} className="text-base" />
-                      <span>{!isSignUp ? 'Secure Access' : '14-Day Free Trial'}</span>
-                    </div>
                     <h2 className="font-space-grotesk text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
                       {!isSignUp ? 'Welcome back' : 'Create your account'}
                     </h2>
@@ -485,10 +461,6 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                             Remember this device
                           </span>
                         </label>
-                        <span className="font-space-grotesk text-[11px] font-semibold text-primary uppercase flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-volt" />
-                          256-Bit Encrypted
-                        </span>
                       </div>
 
                       {/* Primary Action Button */}
@@ -510,8 +482,7 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                           </>
                         ) : (
                           <>
-                            <span>Sign In to Pantry</span>
-                            <Icon name="arrow_forward" className="text-lg font-bold" />
+                            <span>Sign In</span>
                           </>
                         )}
                       </button>
@@ -523,7 +494,6 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                         onClick={handleGuestDemo}
                         disabled={status === 'submitting'}
                       >
-                        <Icon name="explore" className="text-[17px] text-primary" />
                         <span>Try Instant Guest Demo</span>
                       </button>
                     </form>
@@ -737,51 +707,38 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
                   )}
 
                   {/* Bottom Switch Link */}
-                  <div className="pt-2 text-center bg-surface-container-low rounded-xl p-3 border border-outline-variant/30">
-                    <p className="text-xs sm:text-sm text-outline">
-                      {!isSignUp ? (
-                        <>
-                          Don't have an account?
-                          <button
-                            type="button"
-                            onClick={() => switchMode(true)}
-                            className="text-on-surface font-space-grotesk font-semibold underline hover:text-primary transition-colors ml-1.5"
-                          >
-                            Start tracking free / Sign Up
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          Already have an account?
-                          <button
-                            type="button"
-                            onClick={() => switchMode(false)}
-                            className="text-on-surface font-space-grotesk font-semibold underline hover:text-primary transition-colors ml-1.5"
-                          >
-                            Sign in instead
-                          </button>
-                        </>
-                      )}
-                    </p>
-                  </div>
+                  <p className="pt-2 text-center text-xs sm:text-sm text-outline">
+                    {!isSignUp ? (
+                      <>
+                        Don't have an account?
+                        <button
+                          type="button"
+                          onClick={() => switchMode(true)}
+                          className="text-on-surface font-space-grotesk font-semibold underline hover:text-primary transition-colors ml-1.5"
+                        >
+                          Start tracking free / Sign Up
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        Already have an account?
+                        <button
+                          type="button"
+                          onClick={() => switchMode(false)}
+                          className="text-on-surface font-space-grotesk font-semibold underline hover:text-primary transition-colors ml-1.5"
+                        >
+                          Sign in instead
+                        </button>
+                      </>
+                    )}
+                  </p>
                 </div>
               </div>
             </div>
 
             {/* Quick Footer Metadata */}
-            <footer className="flex flex-col sm:flex-row items-center justify-between pt-8 mt-6 text-outline text-xs gap-3">
+            <footer className="text-center pt-8 mt-6 text-outline text-xs">
               <div>© 2026 Pantry Pal Technologies Inc. All rights reserved.</div>
-              <div className="flex items-center gap-6 font-space-grotesk text-[11px] font-semibold uppercase tracking-wider">
-                <a className="hover:text-on-surface transition-colors" href="#privacy">
-                  Nutrient Data Privacy
-                </a>
-                <a className="hover:text-on-surface transition-colors" href="#terms">
-                  Terms of Inventory
-                </a>
-                <a className="hover:text-on-surface transition-colors" href="#system">
-                  USDA Nutrition API Linked
-                </a>
-              </div>
             </footer>
           </div>
         </div>
