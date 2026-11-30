@@ -1,23 +1,12 @@
 /**
  * recipeHistory.js
  *
- * Lightweight persistence for the "Recipes" history view. Every time the user
- * generates recipes, each recipe is appended here so the Recipes navbar can
- * show a running log of what's been suggested — surviving page reloads via
- * localStorage.
- *
- * Storage is best-effort: if localStorage is unavailable (SSR, privacy mode,
- * quota), reads return [] and writes no-op instead of throwing.
- *
- * Entry shape (a saved recipe + metadata):
- *   {
- *     id:        string,     // unique history id
- *     savedAt:   number,     // epoch ms when generated
- *     model:     string,     // which Gemini model produced it
- *     notes:     string,     // the preferences the user typed (if any)
- *     recipe:    Recipe,     // the full recipe object (name, ingredients, steps, ...)
- *   }
+ * Persistence for the "Recipes" history view.
+ * - Local storage for instant loading & offline capability.
+ * - Supabase PostgreSQL cloud sync with Row Level Security (RLS) when user is logged in.
  */
+
+import { supabase, isSupabaseConfigured } from './supabaseClient.js';
 
 const STORAGE_KEY = 'pantrypal.recipeHistory.v1';
 const MAX_ENTRIES = 100; // cap so the log can't grow unbounded
@@ -31,7 +20,7 @@ function safeStorage() {
   }
 }
 
-/** Read the full history, newest first. Never throws. */
+/** Read the local history, newest first. Never throws. */
 export function loadHistory() {
   const store = safeStorage();
   if (!store) return [];
@@ -44,7 +33,7 @@ export function loadHistory() {
   }
 }
 
-/** Overwrite the stored history. Never throws. */
+/** Overwrite the stored local history. Never throws. */
 function writeHistory(entries) {
   const store = safeStorage();
   if (!store) return;
@@ -62,15 +51,55 @@ function makeId() {
 }
 
 /**
+ * Fetch recipes directly from Supabase for the authenticated user.
+ * Syncs the local cache with cloud data.
+ */
+export async function fetchSupabaseHistory() {
+  if (!isSupabaseConfigured || !supabase) return null;
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return null;
+
+    const { data, error } = await supabase
+      .from('recipes')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(MAX_ENTRIES);
+
+    if (error) {
+      console.warn('Supabase fetch recipes error:', error.message);
+      return null;
+    }
+
+    if (!data) return null;
+
+    const formatted = data.map((row) => ({
+      id: row.id,
+      savedAt: row.saved_at || (row.created_at ? new Date(row.created_at).getTime() : Date.now()),
+      model: row.model || '',
+      notes: row.notes || '',
+      recipe: row.recipe || {},
+    }));
+
+    writeHistory(formatted);
+    return formatted;
+  } catch (err) {
+    console.warn('Failed to fetch recipes from Supabase:', err);
+    return null;
+  }
+}
+
+/**
  * Append a batch of freshly generated recipes to the history.
+ * Writes to local storage immediately and syncs to Supabase.
  *
  * @param {Array} recipes            the recipes array from generateRecipes()
  * @param {object} [meta]
  * @param {string} [meta.model]      model id that produced them
  * @param {string} [meta.notes]      user preference text
- * @returns {Array} the updated history (newest first)
+ * @returns {Promise<Array>} the updated history (newest first)
  */
-export function addRecipesToHistory(recipes, meta = {}) {
+export async function addRecipesToHistory(recipes, meta = {}) {
   if (!Array.isArray(recipes) || recipes.length === 0) return loadHistory();
   const savedAt = Date.now();
   const newEntries = recipes.map((recipe) => ({
@@ -82,19 +111,63 @@ export function addRecipesToHistory(recipes, meta = {}) {
   }));
   const next = [...newEntries, ...loadHistory()].slice(0, MAX_ENTRIES);
   writeHistory(next);
+
+  // Sync to Supabase in the cloud if user is signed in
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        const rows = newEntries.map((e) => ({
+          name: e.recipe?.name || 'Recipe',
+          model: e.model,
+          notes: e.notes,
+          recipe: e.recipe,
+          saved_at: e.savedAt,
+        }));
+        await supabase.from('recipes').insert(rows);
+      }
+    } catch (err) {
+      console.warn('Failed to save recipes to Supabase:', err);
+    }
+  }
+
   return next;
 }
 
 /** Remove a single history entry by id. Returns the updated history. */
-export function removeHistoryEntry(id) {
+export async function removeHistoryEntry(id) {
   const next = loadHistory().filter((e) => e.id !== id);
   writeHistory(next);
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        await supabase.from('recipes').delete().eq('id', id);
+      }
+    } catch (err) {
+      console.warn('Failed to delete recipe from Supabase:', err);
+    }
+  }
+
   return next;
 }
 
 /** Wipe the entire history. */
-export function clearHistory() {
+export async function clearHistory() {
   writeHistory([]);
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        await supabase.from('recipes').delete().not('id', 'is', null);
+      }
+    } catch (err) {
+      console.warn('Failed to clear recipes from Supabase:', err);
+    }
+  }
+
   return [];
 }
 

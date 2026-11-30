@@ -73,7 +73,7 @@ const SORT_OPTIONS = [
 const EXPIRY_FALLBACK = Number.POSITIVE_INFINITY;
 const expiryTime = (iso) => (iso ? new Date(iso).getTime() : EXPIRY_FALLBACK);
 
-export default function InventoryPage() {
+export default function InventoryPage({ account, user, onLogout }) {
   const [items, setItems] = useState(INITIAL_ITEMS);
   const [smartInputOpen, setSmartInputOpen] = useState(false);
   const [addItemOpen, setAddItemOpen] = useState(false);
@@ -254,9 +254,36 @@ export default function InventoryPage() {
               >
                 <Icon name={mobileNavOpen ? 'close' : 'menu'} className="text-[22px]" />
               </button>
-              <span className="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center text-primary">
-                <Icon name="person" className="text-[20px]" />
-              </span>
+              {/* User profile & Logout */}
+              <div className="flex items-center gap-2 pl-2 border-l border-outline-variant/40">
+                {user?.user_metadata?.avatar_url ? (
+                  <img
+                    src={user.user_metadata.avatar_url}
+                    alt={user.user_metadata?.full_name || 'User avatar'}
+                    className="w-8 h-8 rounded-full object-cover border border-outline-variant/60 shadow-sm"
+                  />
+                ) : (
+                  <span className="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center text-primary text-xs font-semibold">
+                    {user?.email ? user.email.slice(0, 2).toUpperCase() : <Icon name="person" className="text-[20px]" />}
+                  </span>
+                )}
+                {user && (
+                  <span className="hidden sm:inline-block text-label-sm font-label-sm text-on-surface max-w-[120px] truncate" title={user.email}>
+                    {user.user_metadata?.full_name || user.email}
+                  </span>
+                )}
+                {onLogout && (
+                  <button
+                    onClick={onLogout}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-label-sm font-label-sm text-on-surface-variant hover:text-error hover:bg-error-container/20 transition-colors"
+                    title="Sign Out"
+                    type="button"
+                  >
+                    <Icon name="logout" className="text-[18px]" />
+                    <span className="hidden md:inline">Sign Out</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
           {mobileNavOpen && (
@@ -274,6 +301,19 @@ export default function InventoryPage() {
               </button>
               <a className="rounded-lg bg-surface-container-low px-3 py-2.5 text-on-surface-variant" href="#" onClick={() => setMobileNavOpen(false)}>Meal Planner</a>
               <a className="rounded-lg bg-surface-container-low px-3 py-2.5 text-on-surface-variant" href="#" onClick={() => setMobileNavOpen(false)}>Grocery List</a>
+              {onLogout && (
+                <button
+                  className="col-span-2 rounded-lg bg-surface-container-low px-3 py-2.5 text-left text-error flex items-center gap-2"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    onLogout();
+                  }}
+                  type="button"
+                >
+                  <Icon name="logout" className="text-[18px]" />
+                  <span>Sign Out</span>
+                </button>
+              )}
             </nav>
           )}
         </div>
