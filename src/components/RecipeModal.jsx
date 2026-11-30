@@ -63,7 +63,7 @@ export default function RecipeModal({ open, onClose, items = [], onHistoryChange
       } else {
         // Log every generated recipe to the persistent history so the
         // "Recipes" navbar can show what's been suggested over time.
-        addRecipesToHistory(result.recipes, { model: result.model, notes: notes.trim() });
+        await addRecipesToHistory(result.recipes, { model: result.model, notes: notes.trim() });
         onHistoryChange?.();
       }
     } catch (err) {

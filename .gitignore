@@ -3,3 +3,6 @@ dist
 dist-ssr
 *.local
 .vite
+.env
+.env.*.local
+

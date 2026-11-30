@@ -3,10 +3,12 @@ import Icon from './Icon.jsx';
 import RecipeCard from './RecipeCard.jsx';
 import {
   loadHistory,
+  fetchSupabaseHistory,
   removeHistoryEntry,
   clearHistory,
   formatSavedAt,
 } from '../utils/recipeHistory.js';
+import { isSupabaseConfigured } from '../utils/supabaseClient.js';
 
 /**
  * Recipe History modal — opened from the "Recipes" navbar link.
@@ -22,14 +24,31 @@ export default function RecipeHistoryModal({ open, onClose, onGenerate, refreshK
   const [entries, setEntries] = useState([]);
   const [expandedId, setExpandedId] = useState(null);
   const [query, setQuery] = useState('');
+  const [isSyncing, setIsSyncing] = useState(false);
 
   // (Re)load from storage whenever the modal opens or the parent bumps refreshKey.
   useEffect(() => {
+    let active = true;
     if (open) {
       setEntries(loadHistory());
       setExpandedId(null);
       setQuery('');
+
+      if (isSupabaseConfigured) {
+        setIsSyncing(true);
+        fetchSupabaseHistory().then((cloudEntries) => {
+          if (active) {
+            setIsSyncing(false);
+            if (cloudEntries) {
+              setEntries(cloudEntries);
+            }
+          }
+        });
+      }
     }
+    return () => {
+      active = false;
+    };
   }, [open, refreshKey]);
 
   // Close on Escape.
@@ -55,13 +74,13 @@ export default function RecipeHistoryModal({ open, onClose, onGenerate, refreshK
 
   if (!open) return null;
 
-  const handleDelete = (id) => {
-    const next = removeHistoryEntry(id);
+  const handleDelete = async (id) => {
+    const next = await removeHistoryEntry(id);
     setEntries(next);
   };
 
-  const handleClearAll = () => {
-    clearHistory();
+  const handleClearAll = async () => {
+    await clearHistory();
     setEntries([]);
   };
 
@@ -82,7 +101,15 @@ export default function RecipeHistoryModal({ open, onClose, onGenerate, refreshK
               <Icon name="history" className="text-[22px]" />
             </span>
             <div>
-              <h2 className="text-title-md font-title-md text-on-surface leading-tight">Recipe History</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-title-md font-title-md text-on-surface leading-tight">Recipe History</h2>
+                {isSyncing && (
+                  <span className="inline-flex items-center gap-1 text-[11px] text-primary bg-primary/10 px-2 py-0.5 rounded-full font-medium">
+                    <Icon name="sync" className="text-[13px] animate-spin" />
+                    <span>Syncing...</span>
+                  </span>
+                )}
+              </div>
               <p className="text-body-sm font-body-sm text-on-surface-variant">
                 {entries.length === 0
                   ? 'Recipes you generate will be logged here.'
