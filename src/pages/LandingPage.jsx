@@ -1,257 +1,392 @@
 import Icon from '../components/Icon.jsx';
 import logoImg from '../assets/logo.png';
 
-/**
- * LandingPage — the marketing entry screen (adapted from the AI Stitch design).
- *
- * Rebuilt with the project's design tokens (bg-primary, text-on-surface, etc.)
- * instead of the original raw-hex Tailwind so it stays visually consistent with
- * the rest of Pantry Pal.
- *
- * Props:
- *  - onSignIn:     open the auth screen in login mode
- *  - onGetStarted: open the auth screen in register (free trial) mode
- */
-
 const FEATURES = [
   {
     icon: 'qr_code_scanner',
-    iconWrap: 'bg-tertiary-fixed text-primary',
-    title: 'Barcode & Receipt Auto-Scan',
-    body: 'Snap physical grocery store receipts or scan barcodes in seconds to instantly populate shelf tallies.',
+    tag: 'AUTO-INGEST',
+    title: 'Barcode & Receipt Smart Scan',
+    body: 'Digitize physical supermarket receipts or scan product barcodes in seconds to instantly populate shelf inventory without tedious manual typing.',
   },
   {
     icon: 'notifications_active',
-    iconWrap: 'bg-secondary-container/40 text-secondary',
-    title: 'Smart 48h Expiry Notifications',
-    body: 'Thoughtful gentle reminders alert you before dairy, produce, and fresh herbs pass their culinary peak.',
+    tag: 'PREVENT SPOILAGE',
+    title: 'Smart 48h Expiry Radar',
+    body: 'Proactive, gentle notifications alert you 48 hours before dairy, fresh produce, and herbs pass their culinary peak, keeping waste at zero.',
   },
   {
     icon: 'menu_book',
-    iconWrap: 'bg-secondary-container/40 text-secondary',
+    tag: 'CULINARY SYNERGY',
     title: 'Zero-Waste Recipe Matching',
-    body: 'Instantly generates hearty, delicious culinary recipes using only ingredients already sitting in your kitchen.',
+    body: 'Instantly generates balanced, chef-crafted recipes using only ingredients already sitting on your shelves, turning potential waste into dinner.',
   },
+  {
+    icon: 'donut_large',
+    tag: 'HEALTH TELEMETRY',
+    title: 'Macro & Micronutrient Tracking',
+    body: 'Automatically monitor dietary balance and freshness indexes across your entire pantry inventory with surgical, data-driven precision.',
+  },
+];
+
+const STATS = [
+  { label: 'Annual Household Savings', value: '$1,200+' },
+  { label: 'Food Waste Eliminated', value: '94%' },
+  { label: 'Active Mindful Cooks', value: '15,000+' },
+  { label: 'Average User Rating', value: '4.9 / 5.0' },
 ];
 
 export default function LandingPage({ onSignIn, onGetStarted }) {
   return (
-    <div className="min-h-screen w-full bg-background text-on-surface antialiased font-sans">
-      {/* Nav */}
-      <header className="w-full border-b border-outline-variant/50 bg-background/90 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
-          <a className="flex items-center gap-2.5 group" href="#" aria-label="Pantry Pal Home">
-            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white p-1 flex items-center justify-center shadow-sm border border-outline-variant/30">
+    <div className="min-h-screen w-full bg-surface text-on-surface antialiased font-body-md selection:bg-volt selection:text-volt-dark">
+      {/* Top Navigation */}
+      <header className="w-full border-b border-outline-variant/30 bg-surface/90 backdrop-blur-md sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+          <a className="flex items-center gap-3 group" href="#" aria-label="Pantry Pal Home">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface-container-lowest p-1.5 flex items-center justify-center shadow-sm border border-outline-variant/30 group-hover:scale-105 transition-transform">
               <img src={logoImg} alt="Pantry Pal Logo" className="w-full h-full object-contain" />
+            </div>
+            <span className="font-space-grotesk text-headline-sm uppercase tracking-wider text-inverse-surface font-bold">
+              PANTRY PAL
             </span>
-            <span className="text-title-md sm:text-title-lg font-title-lg font-bold tracking-tight text-primary">PantryPal</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-8 text-label-md font-label-md text-on-surface-variant">
-            <a className="text-primary font-semibold underline decoration-2 decoration-primary underline-offset-8" href="#features">Features</a>
-            <a className="hover:text-primary transition-colors" href="#how-it-works">How It Works</a>
-            <a className="hover:text-primary transition-colors" href="#recipes">Recipes</a>
-            <a className="hover:text-primary transition-colors" href="#support">Support</a>
+          <nav className="hidden md:flex items-center gap-8 font-space-grotesk text-xs uppercase tracking-wider font-semibold text-outline">
+            <a className="text-inverse-surface hover:text-primary transition-colors" href="#features">
+              Features
+            </a>
+            <a className="hover:text-inverse-surface transition-colors" href="#telemetry">
+              Telemetry
+            </a>
+            <a className="hover:text-inverse-surface transition-colors" href="#stats">
+              Impact
+            </a>
+            <a className="hover:text-inverse-surface transition-colors" href="#testimonial">
+              Testimonial
+            </a>
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-6">
+          <div className="flex items-center gap-3 sm:gap-4">
             <button
-              className="text-xs sm:text-label-md font-label-md font-semibold text-on-surface hover:text-primary transition-colors whitespace-nowrap"
+              className="text-xs sm:text-sm font-space-grotesk font-semibold text-on-surface hover:text-primary transition-colors px-2 py-1.5"
               onClick={onSignIn}
               type="button"
             >
               Sign In
             </button>
             <button
-              className="inline-flex items-center gap-1 sm:gap-2 bg-primary hover:bg-primary-container text-on-primary px-3 sm:px-5 py-2.5 rounded-full text-xs sm:text-label-md font-label-md tracking-tight shadow-sm hover:shadow transition-all group whitespace-nowrap"
+              className="inline-flex items-center gap-2 bg-volt hover:bg-volt-dim text-volt-dark font-space-grotesk text-xs uppercase tracking-wider font-bold px-4 sm:px-5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all active:translate-y-0.5"
               onClick={onGetStarted}
               type="button"
             >
-              <span className="sm:hidden">Get Started</span>
-              <span className="hidden sm:inline">Get Started Free</span>
-              <Icon name="arrow_forward" className="text-[16px] transition-transform group-hover:translate-x-0.5" />
+              <span>Get Started</span>
+              <Icon name="arrow_forward" className="text-[16px]" />
             </button>
           </div>
         </div>
       </header>
 
       <main>
-        {/* Hero */}
-        <section className="relative pt-10 sm:pt-12 pb-12 sm:pb-16 overflow-hidden">
-          {/* Warm radial glow */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{ background: 'radial-gradient(circle at 50% 22%, rgba(243,235,222,0.7) 0%, rgba(252,250,246,0) 70%)' }}
-          />
-          <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
-            {/* AI badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-tertiary-fixed border border-outline-variant/40 text-primary text-label-sm font-label-sm font-semibold tracking-wide mb-7 shadow-sm">
-              <Icon name="auto_awesome" className="text-[14px]" />
-              <span>AI-Powered Kitchen &amp; Pantry Management</span>
+        {/* Hero Section */}
+        <section className="relative pt-12 sm:pt-16 lg:pt-20 pb-16 sm:pb-24 overflow-hidden">
+          {/* Subtle Ambient Radial Glow */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-volt/10 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            {/* Minimal Eyebrow */}
+            <div className="inline-block text-xs font-space-grotesk uppercase tracking-widest font-bold text-outline">
+              Smart Kitchen Telemetry · Zero Food Waste
             </div>
 
-            {/* Heading */}
-            <h1 className="text-headline-lg sm:text-5xl lg:text-[54px] font-extrabold text-primary tracking-tight leading-[1.15] mb-3">
-              Never let fresh ingredients go to<br className="hidden sm:inline" /> waste again.
+            {/* Display Headline */}
+            <h1 className="font-space-grotesk text-4xl sm:text-5xl lg:text-6xl font-bold text-inverse-surface tracking-tight leading-[1.1] max-w-4xl mx-auto">
+              Eat smarter, waste zero, track nutrients.
             </h1>
 
-            {/* Terracotta subhead */}
-            <p className="text-title-md md:text-xl font-bold text-secondary tracking-tight mb-5">
-              Smart pantry tracking made effortless.
-            </p>
-
-            {/* Paragraph */}
-            <p className="max-w-2xl mx-auto text-body-md md:text-base text-on-surface-variant leading-relaxed mb-8">
-              PantryPal quietly logs groceries via smart scan, alerts you 48 hours before items spoil, and pairs live shelf
-              ingredients with chef-curated meals. Save an average of{' '}
-              <strong className="text-on-surface font-bold">$1,200 every year</strong> while bringing calm mindfulness to dinner.
+            {/* Grounded Subtext */}
+            <p className="max-w-2xl mx-auto text-sm sm:text-base text-outline leading-relaxed">
+              Organize your kitchen inventory with surgical precision. Synchronize pantry stock, stop
+              spoilage before it happens with 48-hour alerts, and turn shelf ingredients into wholesome meals.
             </p>
 
             {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-8">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
               <button
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-semibold text-title-sm shadow-md hover:shadow-lg transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-volt hover:bg-volt-dim text-volt-dark font-space-grotesk text-sm uppercase tracking-wider font-bold shadow-md hover:shadow-lg transition-all active:translate-y-0.5"
                 onClick={onGetStarted}
                 type="button"
               >
-                <Icon name="calendar_month" className="text-[18px]" />
                 <span>Start Free 14-Day Trial</span>
+                <Icon name="arrow_forward" className="text-[18px]" />
               </button>
               <button
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-primary font-semibold text-title-sm transition-colors"
-                onClick={onGetStarted}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-on-surface font-space-grotesk text-sm font-semibold transition-colors active:scale-[0.98]"
+                onClick={onSignIn}
                 type="button"
               >
-                <Icon name="play_arrow" className="text-[18px] text-secondary" />
-                <span>Watch 2-Min Interactive Demo</span>
+                <span>Try Instant Guest Demo</span>
               </button>
             </div>
-
-            {/* Social proof */}
-            <div className="inline-flex flex-wrap items-center justify-center gap-3 text-body-sm md:text-sm text-on-surface-variant pt-1">
-              <div className="flex -space-x-1.5 items-center">
-                <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-800 border-2 border-background font-bold text-[10px]">MC</span>
-                <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-800 border-2 border-background font-bold text-[10px]">SL</span>
-                <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-rose-100 text-rose-800 border-2 border-background font-bold text-[10px]">ER</span>
-                <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary text-on-primary border-2 border-background font-bold text-[9px]">+15k</span>
-              </div>
-              <div className="flex items-center text-amber-500 gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Icon key={i} name="star" className="text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }} />
-                ))}
-              </div>
-              <span className="font-bold text-on-surface">4.9/5</span>
-              <span className="text-outline">Loved by 15,000+ mindful home cooks and family chefs</span>
-            </div>
           </div>
         </section>
 
-        {/* App showcase frame */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
-          <div className="relative bg-surface/70 rounded-2xl p-2 sm:p-3 border border-outline-variant/60 shadow-xl backdrop-blur-sm">
-            <div
-              className="rounded-xl w-full h-[440px] sm:h-[360px] md:h-[420px] relative overflow-hidden flex flex-col justify-between p-4 sm:p-6 border border-outline-variant/40"
-              style={{ background: 'linear-gradient(180deg, #F5F3ED 0%, #E9E5DD 100%)' }}
-            >
-              {/* Top row */}
-              <div className="flex items-center justify-between w-full z-10">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface/80 backdrop-blur-md border border-outline-variant/50 text-body-sm font-medium text-on-surface shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Live Inventory Sync</span>
-                </div>
-                <span className="text-body-sm text-outline italic hidden sm:inline-block select-none">
-                  Mindfully organized rustic kitchen pantry
-                </span>
-              </div>
+        {/* Live Telemetry Showcase Frame */}
+        <section id="telemetry" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
+          <div className="bg-inverse-surface text-white rounded-2xl p-6 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
+            {/* Ambient Lighting */}
+            <div className="absolute -right-24 -top-24 w-96 h-96 bg-volt/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -left-16 bottom-0 w-80 h-80 bg-volt/5 rounded-full blur-2xl pointer-events-none" />
 
-              {/* Background watermark */}
-              <div className="absolute inset-0 flex items-center justify-center opacity-15 pointer-events-none">
-                <Icon name="inventory_2" className="text-[180px] text-outline" />
-              </div>
-
-              {/* Floating card: Smart Expiry Radar */}
-              <div className="absolute top-14 right-2 sm:top-4 sm:right-4 md:-top-4 md:-right-4 z-20 w-[calc(100%-1rem)] max-w-64 sm:w-64 md:w-72 bg-surface rounded-xl p-4 shadow-xl border border-outline-variant/50">
-                <div className="flex items-center justify-between pb-3 border-b border-outline-variant/30">
-                  <div className="flex items-center gap-1.5 text-body-sm font-bold text-on-surface">
-                    <Icon name="schedule" className="text-[16px] text-secondary" />
-                    <span>Smart Expiry Radar</span>
+            <div className="relative z-10 space-y-8">
+              {/* Header inside Showcase */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-white/10 gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-surface-container-lowest p-1.5 flex items-center justify-center shadow">
+                    <img src={logoImg} alt="Pantry Pal Emblem" className="w-full h-full object-contain" />
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200">2 Urgencies</span>
-                </div>
-                <div className="space-y-2.5 py-3">
-                  <div className="flex items-center justify-between text-body-sm">
-                    <span className="font-medium text-on-surface">Organic Greek Yogurt</span>
-                    <span className="px-2 py-0.5 rounded bg-rose-100/70 text-rose-700 font-semibold text-[10px]">Tomorrow</span>
-                  </div>
-                  <div className="flex items-center justify-between text-body-sm">
-                    <span className="font-medium text-on-surface">Baby Spinach (200g)</span>
-                    <span className="px-2 py-0.5 rounded bg-amber-100/80 text-amber-800 font-semibold text-[10px]">in 2 days</span>
+                  <div>
+                    <h2 className="font-space-grotesk text-lg font-bold text-white leading-tight">
+                      Live Kitchen Telemetry
+                    </h2>
+                    <p className="text-xs text-white/70">Continuous shelf monitoring active</p>
                   </div>
                 </div>
-                <button className="w-full mt-1 py-1.5 px-3 rounded-lg bg-tertiary-fixed hover:bg-primary-container hover:text-on-primary text-primary text-body-sm font-semibold flex items-center justify-center gap-1.5 transition-colors" type="button">
-                  <Icon name="search" className="text-[14px]" />
-                  <span>Find Recipe with These</span>
-                </button>
+
+                <div className="flex items-center gap-2 text-xs font-space-grotesk text-white/80 font-medium bg-white/5 px-3 py-1.5 rounded-full border border-white/10 self-start sm:self-auto">
+                  <span className="w-2 h-2 rounded-full bg-volt animate-pulse" />
+                  <span>Real-time Pantry Status</span>
+                </div>
               </div>
 
-              {/* Bottom cards */}
-              <div className="w-full flex flex-col md:flex-row items-center justify-between gap-3 z-10">
-                <div className="bg-surface/95 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-outline-variant/50 shadow-lg flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                    <Icon name="savings" className="text-[18px]" />
-                  </span>
-                  <div className="text-left">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-body-sm font-bold text-on-surface">+$140 saved</span>
-                      <span className="text-[10px] px-1.5 rounded bg-surface-container text-on-surface-variant font-medium">this month</span>
+              {/* 3 Telemetry Live Metric Bento Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Metric 1 */}
+                <div className="bg-white/5 backdrop-blur-md rounded-xl p-5 space-y-3 border border-white/10">
+                  <div className="flex items-center justify-between text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold">
+                    <span>Macro Balance</span>
+                    <Icon name="donut_large" className="text-volt text-[18px]" />
+                  </div>
+                  <div className="font-space-grotesk text-3xl font-bold text-volt">94%</div>
+                  <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                    <div className="bg-volt h-full w-[94%]" />
+                  </div>
+                  <div className="text-xs text-white/80">Optimal nutrition synthesis ratio</div>
+                </div>
+
+                {/* Metric 2 */}
+                <div className="bg-white/5 backdrop-blur-md rounded-xl p-5 space-y-3 border border-white/10">
+                  <div className="flex items-center justify-between text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold">
+                    <span>Fresh Produce</span>
+                    <Icon name="eco" className="text-volt text-[18px]" />
+                  </div>
+                  <div className="font-space-grotesk text-3xl font-bold text-white">8 Items</div>
+                  <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                    <div className="bg-white h-full w-[80%]" />
+                  </div>
+                  <div className="text-xs text-white/80">Peak freshness inspection window</div>
+                </div>
+
+                {/* Metric 3 */}
+                <div className="bg-white/5 backdrop-blur-md rounded-xl p-5 space-y-3 border border-white/10">
+                  <div className="flex items-center justify-between text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold">
+                    <span>Zero-Waste Streak</span>
+                    <Icon name="local_fire_department" className="text-volt text-[18px]" />
+                  </div>
+                  <div className="font-space-grotesk text-3xl font-bold text-volt">14 Days</div>
+                  <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                    <div className="bg-volt h-full w-[100%]" />
+                  </div>
+                  <div className="text-xs text-white/80">Continuous active culinary streak</div>
+                </div>
+              </div>
+
+              {/* Radar & Meal Pairing Cards */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+                {/* Expiry Radar Preview */}
+                <div className="bg-white/5 rounded-xl p-5 border border-white/10 space-y-3">
+                  <div className="flex items-center justify-between text-xs font-space-grotesk font-semibold text-white">
+                    <div className="flex items-center gap-2">
+                      <Icon name="schedule" className="text-volt text-[18px]" />
+                      <span>Smart Expiry Radar</span>
                     </div>
-                    <div className="text-[11px] text-outline font-medium">94% pantry efficiency score</div>
+                    <span className="text-volt bg-volt/10 px-2 py-0.5 rounded text-[11px]">
+                      2 Alerts Active
+                    </span>
+                  </div>
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between p-2.5 rounded-lg bg-white/5 text-xs">
+                      <div>
+                        <div className="font-semibold text-white">Organic Greek Yogurt</div>
+                        <div className="text-white/60 text-[11px]">Fridge Door · 500g</div>
+                      </div>
+                      <span className="font-space-grotesk font-bold text-volt">Tomorrow</span>
+                    </div>
+                    <div className="flex items-center justify-between p-2.5 rounded-lg bg-white/5 text-xs">
+                      <div>
+                        <div className="font-semibold text-white">Baby Spinach</div>
+                        <div className="text-white/60 text-[11px]">Crisper Bin · 200g</div>
+                      </div>
+                      <span className="font-space-grotesk font-bold text-white/80">In 2 days</span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="w-full md:w-auto bg-surface/95 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-outline-variant/50 shadow-lg flex items-center gap-3 self-end cursor-pointer hover:bg-surface-container-low transition-colors">
-                  <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
-                    <Icon name="restaurant" className="text-[18px]" />
-                  </span>
-                  <div className="text-left">
-                    <div className="text-body-sm font-bold text-on-surface">Dinner ready: Creamy Spinach &amp; Lentil Dahl</div>
-                    <div className="text-[11px] text-outline">Uses 4 items expiring this week</div>
+                {/* Recipe Synergy Preview */}
+                <div className="bg-white/5 rounded-xl p-5 border border-white/10 flex flex-col justify-between space-y-3">
+                  <div className="flex items-center justify-between text-xs font-space-grotesk font-semibold text-white">
+                    <div className="flex items-center gap-2">
+                      <Icon name="restaurant" className="text-volt text-[18px]" />
+                      <span>Zero-Waste Recipe Synergy</span>
+                    </div>
+                    <span className="text-white/70 text-[11px]">Chef Curated</span>
                   </div>
-                  <Icon name="chevron_right" className="text-[18px] text-outline ml-1" />
+
+                  <div className="p-3 rounded-lg bg-white/5 space-y-1.5">
+                    <div className="text-sm font-space-grotesk font-bold text-white">
+                      Creamy Spinach &amp; Lentil Dahl
+                    </div>
+                    <p className="text-xs text-white/70">
+                      Utilizes 4 items expiring within 48 hours directly from your crisper and pantry staples.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={onGetStarted}
+                    className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-1.5"
+                  >
+                    <span>Cook From Your Shelf</span>
+                    <Icon name="arrow_forward" className="text-[14px]" />
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Feature cards */}
-        <section id="features" className="max-w-5xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="bg-surface rounded-xl p-6 border border-outline-variant/60 shadow-sm hover:shadow-md transition-shadow">
-                <span className={`w-10 h-10 rounded-lg flex items-center justify-center mb-4 ${f.iconWrap}`}>
-                  <Icon name={f.icon} className="text-[20px]" />
-                </span>
-                <h3 className="text-title-sm font-title-sm font-bold text-on-surface mb-2">{f.title}</h3>
-                <p className="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">{f.body}</p>
+        {/* Stats Impact Bar */}
+        <section id="stats" className="border-y border-outline-variant/30 bg-surface-container-low py-12">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+              {STATS.map((stat) => (
+                <div key={stat.label} className="space-y-1">
+                  <div className="font-space-grotesk text-3xl sm:text-4xl font-bold text-inverse-surface">
+                    {stat.value}
+                  </div>
+                  <div className="text-xs text-outline font-medium">{stat.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Core Pillars / Feature Bento Grid */}
+        <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <div className="text-center space-y-3 mb-12">
+            <div className="text-xs font-space-grotesk uppercase tracking-widest font-bold text-outline">
+              Comprehensive Kitchen Engine
+            </div>
+            <h2 className="font-space-grotesk text-3xl sm:text-4xl font-bold text-inverse-surface tracking-tight">
+              Built for high-performance home pantries
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {FEATURES.map((feature) => (
+              <div
+                key={feature.title}
+                className="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 border border-outline-variant/40 shadow-sm hover:shadow-md transition-shadow space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center text-inverse-surface border border-outline-variant/30">
+                    <Icon name={feature.icon} className="text-[24px]" />
+                  </div>
+                  <span className="font-space-grotesk text-[10px] font-bold tracking-widest uppercase text-outline">
+                    {feature.tag}
+                  </span>
+                </div>
+                <h3 className="font-space-grotesk text-xl font-bold text-inverse-surface">
+                  {feature.title}
+                </h3>
+                <p className="text-sm text-outline leading-relaxed">{feature.body}</p>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* Editorial Testimonial Proof */}
+        <section id="testimonial" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
+          <div className="bg-inverse-surface text-white rounded-2xl p-8 sm:p-12 border border-white/10 shadow-xl relative overflow-hidden">
+            <div className="flex items-start gap-4 sm:gap-6">
+              <Icon name="format_quote" className="text-volt text-[36px] sm:text-[44px] shrink-0" />
+              <div className="space-y-4">
+                <p className="font-space-grotesk text-base sm:text-xl font-medium text-white italic leading-relaxed">
+                  “Pantry Pal transformed how we eat clean and prioritize fresh wholesome groceries. We
+                  eliminated grocery waste completely within our first three weeks.”
+                </p>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-2 border-t border-white/10 gap-2">
+                  <div>
+                    <div className="font-space-grotesk text-sm font-bold text-volt">
+                      Dr. Elena Ward
+                    </div>
+                    <div className="text-xs text-white/70">Functional Nutritionist &amp; Author</div>
+                  </div>
+                  <div className="flex text-volt">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Icon
+                        key={i}
+                        name="star"
+                        className="text-[18px]"
+                        style={{ fontVariationSettings: "'FILL' 1" }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom Call to Action */}
+        <section className="bg-surface-container-lowest border-t border-outline-variant/30 py-16 sm:py-20">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
+            <h2 className="font-space-grotesk text-3xl sm:text-4xl font-bold text-inverse-surface tracking-tight">
+              Start orchestrating your kitchen today
+            </h2>
+            <p className="text-sm sm:text-base text-outline max-w-xl mx-auto">
+              Join thousands of mindful home cooks preventing food waste, saving over $1,200 annually,
+              and tracking optimal daily nutrition.
+            </p>
+            <div className="pt-2">
+              <button
+                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-xl bg-volt hover:bg-volt-dim text-volt-dark font-space-grotesk text-sm uppercase tracking-wider font-bold shadow-md hover:shadow-lg transition-all active:translate-y-0.5"
+                onClick={onGetStarted}
+                type="button"
+              >
+                <span>Start Free 14-Day Trial</span>
+                <Icon name="arrow_forward" className="text-[18px]" />
+              </button>
+            </div>
           </div>
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="w-full border-t border-outline-variant/50 bg-background py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-body-sm text-outline text-center sm:text-left">
+      <footer className="w-full border-t border-outline-variant/30 bg-surface py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-outline text-center sm:text-left">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-primary text-title-sm">PantryPal</span>
-            <span>© 2026 Pantry Pal Technologies. All rights reserved. Mindful kitchen organization.</span>
+            <span className="font-space-grotesk font-bold text-inverse-surface">PANTRY PAL</span>
+            <span>© 2026 Pantry Pal Technologies Inc. All rights reserved.</span>
           </div>
-          <nav className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 sm:gap-6 font-medium">
-            <a className="hover:text-on-surface transition-colors" href="#">Privacy Policy</a>
-            <a className="hover:text-on-surface transition-colors" href="#">Terms of Service</a>
-            <a className="hover:text-on-surface transition-colors" href="#">Security</a>
-            <a className="hover:text-on-surface transition-colors" href="#">Help Center</a>
+          <nav className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 font-space-grotesk text-[11px] font-semibold uppercase tracking-wider">
+            <a className="hover:text-inverse-surface transition-colors" href="#">
+              Privacy
+            </a>
+            <a className="hover:text-inverse-surface transition-colors" href="#">
+              Terms
+            </a>
+            <a className="hover:text-inverse-surface transition-colors" href="#">
+              Security
+            </a>
           </nav>
         </div>
       </footer>
