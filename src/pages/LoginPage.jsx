@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import ShowcasePanel from '../components/ShowcasePanel.jsx';
+import { supabase, isSupabaseConfigured } from '../utils/supabaseClient.js';
 
 const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
@@ -22,12 +23,15 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
 
   // idle | submitting | success
   const [status, setStatus] = useState('idle');
+  const [authError, setAuthError] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   // Transform the card in place between Sign In and Create Account. Keeps the
   // typed email so switching views doesn't lose it.
   const switchMode = (signUp) => {
     setIsSignUp(signUp);
     setStatus('idle');
+    setAuthError('');
     setErrors({ email: '', password: '' });
     setRegisterErrors({ fullName: '', email: '', password: '', confirmPassword: '', agreeTerms: '' });
   };
@@ -54,26 +58,65 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
     return !next.email && !next.password;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (status === 'submitting') return;
     if (!validate()) return;
+    setAuthError('');
 
     setStatus('submitting');
-    // Simulated sign-in flow, then enter the app.
-    setTimeout(() => {
-      setStatus('success');
-      // Hand control to App, which swaps in the inventory page.
-      setTimeout(() => onLogin?.(), 500);
-    }, 1200);
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (error) throw error;
+        setStatus('success');
+        setTimeout(() => onLogin?.(data?.user), 500);
+      } catch (err) {
+        setStatus('idle');
+        setAuthError(err.message || 'Gagal masuk. Periksa kembali email dan password Anda.');
+      }
+    } else {
+      // Simulated sign-in flow fallback when Supabase is not configured yet.
+      setTimeout(() => {
+        setStatus('success');
+        setTimeout(() => onLogin?.(), 500);
+      }, 1200);
+    }
   };
 
   const handleGuestDemo = () => {
     setEmail('guest@pantrypal.app');
     setPassword('demopass123');
+    setAuthError('');
     setErrors({ email: '', password: '' });
     // Instant demo: skip straight into the app.
-    onLogin?.();
+    onLogin?.({ email: 'guest@pantrypal.app', name: 'Guest Explorer' });
+  };
+
+  const handleGoogleSignIn = async () => {
+    setAuthError('');
+    if (!isSupabaseConfigured || !supabase) {
+      setAuthError('Koneksi Supabase belum aktif. Tambahkan VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY di file .env');
+      return;
+    }
+
+    try {
+      setGoogleLoading(true);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+        },
+      });
+      if (error) throw error;
+    } catch (err) {
+      setGoogleLoading(false);
+      setAuthError(err.message || 'Gagal menghubungkan ke Google.');
+    }
   };
 
   const clearRegisterError = (field) =>
@@ -123,18 +166,41 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
     };
   };
 
-  const handleRegister = (event) => {
+  const handleRegister = async (event) => {
     event.preventDefault();
     if (status === 'submitting') return;
     if (!validateRegister()) return;
+    setAuthError('');
 
     setStatus('submitting');
-    const account = buildTrialPayload();
-    // Simulated account creation, then enter the app with trial metadata.
-    setTimeout(() => {
-      setStatus('success');
-      setTimeout(() => onLogin?.(account), 500);
-    }, 1200);
+    const trialPayload = buildTrialPayload();
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: {
+              full_name: fullName.trim(),
+              ...trialPayload,
+            },
+          },
+        });
+        if (error) throw error;
+        setStatus('success');
+        setTimeout(() => onLogin?.(data?.user || trialPayload), 500);
+      } catch (err) {
+        setStatus('idle');
+        setAuthError(err.message || 'Gagal mendaftarkan akun baru.');
+      }
+    } else {
+      // Simulated account creation fallback
+      setTimeout(() => {
+        setStatus('success');
+        setTimeout(() => onLogin?.(trialPayload), 500);
+      }, 1200);
+    }
   };
 
   const inputBase =
@@ -229,32 +295,39 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
           {/* Social quick login */}
           <div className="grid grid-cols-2 gap-3 mb-6">
             <button
-              className="flex items-center justify-center gap-2.5 py-2.5 px-4 bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 hover:bg-surface-container-low rounded-lg text-title-sm font-title-sm text-on-surface transition-all duration-150 shadow-sm active:scale-[0.98]"
+              className="flex items-center justify-center gap-2.5 py-2.5 px-4 bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 hover:bg-surface-container-low rounded-lg text-title-sm font-title-sm text-on-surface transition-all duration-150 shadow-sm active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
               type="button"
+              onClick={handleGoogleSignIn}
+              disabled={googleLoading || status === 'submitting'}
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24">
-                <path
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.14z"
-                  fill="#4285F4"
-                />
-                <path
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"
-                  fill="#34A853"
-                />
-                <path
-                  d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
-                  fill="#FBBC05"
-                />
-                <path
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-                  fill="#EA4335"
-                />
-              </svg>
-              <span>Google</span>
+              {googleLoading ? (
+                <Icon name="progress_activity" className="text-[18px] animate-spin text-primary" />
+              ) : (
+                <svg className="w-4 h-4" viewBox="0 0 24 24">
+                  <path
+                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.14z"
+                    fill="#4285F4"
+                  />
+                  <path
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"
+                    fill="#34A853"
+                  />
+                  <path
+                    d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
+                    fill="#FBBC05"
+                  />
+                  <path
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
+                    fill="#EA4335"
+                  />
+                </svg>
+              )}
+              <span>{googleLoading ? 'Connecting...' : 'Google'}</span>
             </button>
             <button
               className="flex items-center justify-center gap-2.5 py-2.5 px-4 bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 hover:bg-surface-container-low rounded-lg text-title-sm font-title-sm text-on-surface transition-all duration-150 shadow-sm active:scale-[0.98]"
               type="button"
+              onClick={() => setAuthError('Apple sign-in is not configured yet. Please use Google or Email.')}
             >
               <svg className="w-4 h-4 fill-current text-on-surface" viewBox="0 0 24 24">
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.63-.79 1.06-1.88.94-2.97-.98.04-2.14.66-2.82 1.45-.58.67-1.1 1.76-.96 2.82 1.08.08 2.2-.55 2.84-1.3z" />
@@ -262,6 +335,20 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
               <span>Apple</span>
             </button>
           </div>
+
+          {authError && (
+            <div className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-body-sm flex items-start gap-2.5">
+              <Icon name="error" className="text-[20px] text-red-500 shrink-0 mt-0.5" />
+              <div className="flex-1 leading-snug">{authError}</div>
+            </div>
+          )}
+
+          {!isSupabaseConfigured && (
+            <div className="mb-5 p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+              <Icon name="info" className="text-[18px] text-amber-600 shrink-0" />
+              <span>Supabase belum terhubung. Konfigurasikan file <code>.env</code> untuk mengaktifkan login Google secara live.</span>
+            </div>
+          )}
 
           {/* Divider */}
           <div className="relative flex items-center justify-center my-6">
