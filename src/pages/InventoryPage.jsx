@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import Icon from '../components/Icon.jsx';
+import logoImg from '../assets/logo.png';
 import SmartInputModal from '../components/SmartInputModal.jsx';
 import AddItemModal from '../components/AddItemModal.jsx';
 import RecipeModal from '../components/RecipeModal.jsx';
@@ -226,8 +227,8 @@ export default function InventoryPage() {
           <div className="h-16 flex items-center justify-between">
             <div className="flex items-center gap-8">
               <a className="inline-flex items-center gap-2" href="#">
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-on-primary">
-                  <Icon name="kitchen" className="text-[18px]" />
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white p-1 border border-outline-variant/30 shadow-sm">
+                  <img src={logoImg} alt="Pantry Pal Logo" className="w-full h-full object-contain" />
                 </span>
                 <span className="text-title-md font-title-md text-primary">Pantry Pal</span>
               </a>

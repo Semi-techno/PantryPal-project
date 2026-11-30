@@ -1,35 +1,45 @@
 import { useState } from 'react';
 import Icon from '../components/Icon.jsx';
-import ShowcasePanel from '../components/ShowcasePanel.jsx';
+import logoImg from '../assets/logo.png';
 
 const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
-  // false = Sign In form, true = Create Account form. Single in-card toggle.
+  // false = Sign In form, true = Create Account form.
   const [isSignUp, setIsSignUp] = useState(initialMode === 'register');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [remember, setRemember] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({ email: '', password: '' });
 
-  // Registration-only fields.
+  // Registration fields
   const [fullName, setFullName] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [agreeTerms, setAgreeTerms] = useState(false);
-  const [registerErrors, setRegisterErrors] = useState({ fullName: '', email: '', password: '', confirmPassword: '', agreeTerms: '' });
+  const [registerErrors, setRegisterErrors] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    agreeTerms: '',
+  });
 
   // idle | submitting | success
   const [status, setStatus] = useState('idle');
 
-  // Transform the card in place between Sign In and Create Account. Keeps the
-  // typed email so switching views doesn't lose it.
   const switchMode = (signUp) => {
     setIsSignUp(signUp);
     setStatus('idle');
     setErrors({ email: '', password: '' });
-    setRegisterErrors({ fullName: '', email: '', password: '', confirmPassword: '', agreeTerms: '' });
+    setRegisterErrors({
+      fullName: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      agreeTerms: '',
+    });
   };
 
   const clearError = (field) =>
@@ -60,30 +70,37 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
     if (!validate()) return;
 
     setStatus('submitting');
-    // Simulated sign-in flow, then enter the app.
     setTimeout(() => {
       setStatus('success');
-      // Hand control to App, which swaps in the inventory page.
-      setTimeout(() => onLogin?.(), 500);
-    }, 1200);
+      setTimeout(() => onLogin?.(), 700);
+    }, 900);
   };
 
   const handleGuestDemo = () => {
     setEmail('guest@pantrypal.app');
-    setPassword('demopass123');
+    setPassword('OptimalNutrition2026');
     setErrors({ email: '', password: '' });
-    // Instant demo: skip straight into the app.
-    onLogin?.();
+    setStatus('submitting');
+    setTimeout(() => {
+      setStatus('success');
+      setTimeout(() => onLogin?.(), 500);
+    }, 600);
   };
 
   const clearRegisterError = (field) =>
     setRegisterErrors((prev) => (prev[field] ? { ...prev, [field]: '' } : prev));
 
   const validateRegister = () => {
-    const next = { fullName: '', email: '', password: '', confirmPassword: '', agreeTerms: '' };
+    const next = {
+      fullName: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      agreeTerms: '',
+    };
 
     if (!fullName.trim()) {
-      next.fullName = 'Your name is required.';
+      next.fullName = 'Your full name is required.';
     }
     if (!email.trim()) {
       next.email = 'Email address is required.';
@@ -101,14 +118,13 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
       next.confirmPassword = 'Passwords do not match.';
     }
     if (!agreeTerms) {
-      next.agreeTerms = 'Please accept the terms to start your trial.';
+      next.agreeTerms = 'Please accept the terms to start your 14-day trial.';
     }
 
     setRegisterErrors(next);
     return !Object.values(next).some(Boolean);
   };
 
-  // Build the 14-day trial metadata attached to a newly registered account.
   const buildTrialPayload = () => {
     const now = new Date();
     const trialEnd = new Date(now);
@@ -130,484 +146,646 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
 
     setStatus('submitting');
     const account = buildTrialPayload();
-    // Simulated account creation, then enter the app with trial metadata.
     setTimeout(() => {
       setStatus('success');
-      setTimeout(() => onLogin?.(account), 500);
-    }, 1200);
+      setTimeout(() => onLogin?.(account), 700);
+    }, 900);
   };
 
-  const inputBase =
-    'block w-full py-2.5 bg-surface-container-lowest border rounded-lg text-body-md font-body-md text-on-surface placeholder:text-outline-variant focus:outline-none transition-colors';
-  const inputState = (field) =>
-    errors[field]
-      ? 'border-error ring-1 ring-error'
-      : 'border-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container';
-
-  const submitLabel =
-    status === 'submitting' ? 'Signing in...' : status === 'success' ? 'Signed in!' : 'Sign In to Pantry Pal';
-  const submitIcon = status === 'submitting' ? 'progress_activity' : status === 'success' ? 'check' : 'arrow_forward';
-
-  const registerLabel =
-    status === 'submitting' ? 'Creating account...' : status === 'success' ? 'Account created!' : 'Start Free 14-Day Trial';
-  const registerIcon = status === 'submitting' ? 'progress_activity' : status === 'success' ? 'check' : 'rocket_launch';
-
-  // Human-readable date the 14-day trial would end (for the inline reassurance).
   const trialEndLabel = (() => {
     const d = new Date();
     d.setDate(d.getDate() + 14);
-    return d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+    return d.toLocaleDateString(undefined, {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    });
   })();
 
   return (
-    <main className="min-h-screen w-full flex flex-col-reverse lg:flex-row bg-background text-on-surface antialiased selection:bg-tertiary-fixed selection:text-on-tertiary-fixed">
-      {/* LEFT: Visual showcase */}
-      <ShowcasePanel />
-
-      {/* RIGHT: Authentication portal */}
-      <section className="w-full lg:w-[48%] xl:w-[45%] flex flex-col justify-between px-6 sm:px-12 md:px-16 lg:px-14 xl:px-20 py-8 lg:py-10 bg-surface z-10 overflow-y-auto">
-        {/* Top branding bar */}
-        <div className="flex items-center justify-between w-full mb-8">
-          <a
-            className="inline-flex items-center gap-2 group transition-transform duration-150 active:scale-[0.98]"
-            href="#"
-          >
-            <span className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary text-on-primary">
-              <Icon name="kitchen" className="text-[24px]" />
-            </span>
-            <span className="text-headline-sm font-headline-sm text-primary">Pantry Pal</span>
-          </a>
-          {onBack ? (
-            <button
-              className="text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1.5 bg-surface-container-low px-3 py-1.5 rounded-full border border-outline-variant/40"
-              onClick={onBack}
-              type="button"
-            >
-              <Icon name="arrow_back" className="text-[16px]" />
-              <span>Back to home</span>
-            </button>
-          ) : (
-            <a
-              className="text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1.5 bg-surface-container-low px-3 py-1.5 rounded-full border border-outline-variant/40"
-              href="#"
-            >
-              <Icon name="help" className="text-[16px]" />
-              <span>Support</span>
-            </a>
-          )}
-        </div>
-
-        {/* Main login container */}
-        <div className="w-full max-w-[440px] mx-auto my-auto py-4">
-          {/* Welcome — transforms in place with the form */}
-          <div className="mb-8">
-            {!isSignUp ? (
-              <>
-                <h1 className="text-headline-lg font-headline-lg text-primary tracking-tight text-balance">
-                  Welcome back, Chef
-                </h1>
-                <p className="text-body-md font-body-md text-on-surface-variant mt-2 leading-relaxed">
-                  Sign in to manage your pantry stock, track expiry alerts, and plan meals with zero waste.
-                </p>
-              </>
-            ) : (
-              <>
-                <span className="inline-flex items-center gap-1.5 mb-3 px-3 py-1 rounded-full bg-tertiary-fixed text-primary text-label-md font-label-md">
-                  <Icon name="auto_awesome" className="text-[14px]" />
-                  Free 14-day trial · No card required
-                </span>
-                <h1 className="text-headline-lg font-headline-lg text-primary tracking-tight text-balance">
-                  Never waste fresh food again
-                </h1>
-                <p className="text-body-md font-body-md text-on-surface-variant mt-2 leading-relaxed">
-                  Create your account to scan groceries, get 48-hour expiry alerts, and match recipes to what's already on your shelf.
-                </p>
-              </>
-            )}
-          </div>
-
-          {/* Social quick login */}
-          <div className="grid grid-cols-2 gap-3 mb-6">
-            <button
-              className="flex items-center justify-center gap-2.5 py-2.5 px-4 bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 hover:bg-surface-container-low rounded-lg text-title-sm font-title-sm text-on-surface transition-all duration-150 shadow-sm active:scale-[0.98]"
-              type="button"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24">
-                <path
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.14z"
-                  fill="#4285F4"
-                />
-                <path
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"
-                  fill="#34A853"
-                />
-                <path
-                  d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
-                  fill="#FBBC05"
-                />
-                <path
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-                  fill="#EA4335"
-                />
-              </svg>
-              <span>Google</span>
-            </button>
-            <button
-              className="flex items-center justify-center gap-2.5 py-2.5 px-4 bg-surface-container-lowest border border-outline-variant/60 hover:border-primary/50 hover:bg-surface-container-low rounded-lg text-title-sm font-title-sm text-on-surface transition-all duration-150 shadow-sm active:scale-[0.98]"
-              type="button"
-            >
-              <svg className="w-4 h-4 fill-current text-on-surface" viewBox="0 0 24 24">
-                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.63-.79 1.06-1.88.94-2.97-.98.04-2.14.66-2.82 1.45-.58.67-1.1 1.76-.96 2.82 1.08.08 2.2-.55 2.84-1.3z" />
-              </svg>
-              <span>Apple</span>
-            </button>
-          </div>
-
-          {/* Divider */}
-          <div className="relative flex items-center justify-center my-6">
-            <div className="w-full border-t border-outline-variant/50" />
-            <span className="absolute px-3 bg-surface text-label-sm font-label-sm text-outline tracking-wider uppercase">
-              {!isSignUp ? 'or sign in with email' : 'or sign up with email'}
-            </span>
-          </div>
-
-          {/* ===== LOGIN FORM ===== */}
-          {!isSignUp && (
-          <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-            {/* Email */}
-            <div>
-              <label className="block text-label-md font-label-md text-on-surface mb-1.5" htmlFor="email">
-                Email Address
-              </label>
-              <div className="relative rounded-lg shadow-sm">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
-                  <Icon name="mail" className="text-[18px]" />
+    <div className="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-center items-center py-6 sm:py-8">
+      <main className="w-full">
+        <div className="flex flex-col w-full">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Top Micro Bar / System Header */}
+            <header className="flex items-center justify-between pb-4 sm:pb-6 mb-6 sm:mb-8 border-b border-outline-variant/30">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface-container-lowest p-1.5 flex items-center justify-center shadow-sm border border-outline-variant/30">
+                  <img
+                    alt="Pantry Pal Logo"
+                    className="w-full h-full object-contain"
+                    src={logoImg}
+                  />
                 </div>
-                <input
-                  className={`${inputBase} pl-10 pr-3.5 ${inputState('email')}`}
-                  id="email"
-                  name="email"
-                  placeholder="alex@kitchenpal.com"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    clearError('email');
-                  }}
-                />
+                <span className="font-space-grotesk text-headline-sm uppercase tracking-wider text-inverse-surface font-bold">
+                  PANTRY PAL
+                </span>
+                <span className="hidden sm:inline-flex bg-volt text-volt-dark px-2.5 py-0.5 rounded-full font-space-grotesk text-[10px] font-bold tracking-widest uppercase">
+                  SMART PANTRY v2.4
+                </span>
               </div>
-              {errors.email && (
-                <p className="mt-1.5 text-body-sm font-body-sm text-error">{errors.email}</p>
-              )}
+
+              <div className="flex items-center gap-3 sm:gap-4 text-on-surface-variant text-xs sm:text-label-md">
+                <span className="inline-flex items-center gap-1.5 bg-surface-container-low px-2.5 py-1 rounded-full border border-outline-variant/40">
+                  <span className="w-2 h-2 rounded-full bg-volt animate-pulse" />
+                  <span className="font-medium">Cloud Sync Active</span>
+                </span>
+                {onBack && (
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-outline-variant/50 bg-surface-container-low hover:bg-surface-container text-on-surface font-medium transition-colors"
+                  >
+                    <Icon name="arrow_back" className="text-[15px]" />
+                    <span>Back to home</span>
+                  </button>
+                )}
+              </div>
+            </header>
+
+            {/* Main Split Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+              {/* Left Column: High-Performance Editorial Narrative & Telemetry */}
+              <div className="lg:col-span-7 flex flex-col justify-between bg-inverse-surface text-white rounded-2xl p-6 sm:p-10 relative overflow-hidden shadow-xl border border-white/5">
+                {/* Ambient decorative vector glow */}
+                <div className="absolute -right-24 -top-24 w-96 h-96 bg-volt/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -left-16 bottom-0 w-80 h-80 bg-volt/5 rounded-full blur-2xl pointer-events-none" />
+
+                <div className="relative z-10 space-y-7">
+                  {/* Category badges */}
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span className="bg-white/10 text-volt px-3 py-1 rounded-full font-space-grotesk text-xs uppercase tracking-wider font-semibold border border-volt/20">
+                      Nutrient Optimization
+                    </span>
+                    <span className="bg-white/10 text-surface-bright px-3 py-1 rounded-full font-space-grotesk text-xs uppercase tracking-wider font-semibold border border-white/10">
+                      Smart Expiry Alerts
+                    </span>
+                    <span className="bg-white/10 text-surface-bright px-3 py-1 rounded-full font-space-grotesk text-xs uppercase tracking-wider font-semibold border border-white/10">
+                      Zero Food Waste
+                    </span>
+                  </div>
+
+                  {/* Hero Headline & Identity */}
+                  <div className="space-y-4">
+                    <div className="w-16 h-16 bg-surface-container-lowest rounded-2xl p-2.5 flex items-center justify-center shadow-lg border border-white/20">
+                      <img
+                        alt="Pantry Pal Emblem"
+                        className="w-full h-full object-contain"
+                        src={logoImg}
+                      />
+                    </div>
+                    <h1 className="font-space-grotesk text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight max-w-xl">
+                      Eat smarter, waste zero, track nutrients.
+                    </h1>
+                    <p className="text-secondary-fixed-dim text-sm sm:text-base leading-relaxed max-w-lg">
+                      Organize your daily fuel with surgical precision. Synchronize your pantry
+                      inventory, stop spoilage before it happens, and balance daily nutrition
+                      effortlessly.
+                    </p>
+                  </div>
+
+                  {/* Telemetry Live Dashboard Cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                    {/* Metric 1 */}
+                    <div className="bg-white/5 backdrop-blur-md rounded-xl p-4 space-y-2 border border-white/10">
+                      <div className="flex items-center justify-between text-secondary-fixed-dim font-space-grotesk text-xs uppercase tracking-wider font-semibold">
+                        <span>Macro Balance</span>
+                        <Icon name="donut_large" className="text-volt text-[18px]" />
+                      </div>
+                      <div className="font-space-grotesk text-2xl font-bold text-volt">94%</div>
+                      <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                        <div className="bg-volt h-full w-[94%]" />
+                      </div>
+                      <div className="text-xs text-secondary-fixed-dim pt-0.5">Optimal nutrition ratio</div>
+                    </div>
+
+                    {/* Metric 2 */}
+                    <div className="bg-white/5 backdrop-blur-md rounded-xl p-4 space-y-2 border border-white/10">
+                      <div className="flex items-center justify-between text-secondary-fixed-dim font-space-grotesk text-xs uppercase tracking-wider font-semibold">
+                        <span>Fresh Produce</span>
+                        <Icon name="eco" className="text-volt text-[18px]" />
+                      </div>
+                      <div className="font-space-grotesk text-2xl font-bold text-white">8 Items</div>
+                      <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                        <div className="bg-white h-full w-[80%]" />
+                      </div>
+                      <div className="text-xs text-secondary-fixed-dim pt-0.5">Peak freshness window</div>
+                    </div>
+
+                    {/* Metric 3 */}
+                    <div className="bg-white/5 backdrop-blur-md rounded-xl p-4 space-y-2 border border-white/10">
+                      <div className="flex items-center justify-between text-secondary-fixed-dim font-space-grotesk text-xs uppercase tracking-wider font-semibold">
+                        <span>Zero-Waste</span>
+                        <Icon name="local_fire_department" className="text-volt text-[18px]" />
+                      </div>
+                      <div className="font-space-grotesk text-2xl font-bold text-volt">14 Days</div>
+                      <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                        <div className="bg-volt h-full w-[100%]" />
+                      </div>
+                      <div className="text-xs text-secondary-fixed-dim pt-0.5">Continuous active streak</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Editorial Proof / Clean Testimonial */}
+                <div className="relative z-10 pt-6 mt-8 bg-white/5 rounded-xl p-5 border border-white/10">
+                  <div className="flex items-start gap-3.5">
+                    <Icon
+                      name="format_quote"
+                      className="text-volt text-[28px] shrink-0 mt-0.5"
+                    />
+                    <div className="space-y-2">
+                      <p className="text-surface-bright text-xs sm:text-sm italic leading-relaxed">
+                        “Pantry Pal transformed how we eat clean and prioritize fresh wholesome
+                        groceries. We eliminated grocery waste completely within our first three
+                        weeks.”
+                      </p>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-1 gap-1">
+                        <span className="font-space-grotesk text-xs font-semibold text-volt">
+                          Dr. Elena Ward, Functional Nutritionist
+                        </span>
+                        <div className="flex text-volt">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Icon
+                              key={i}
+                              name="star"
+                              className="text-[15px]"
+                              style={{ fontVariationSettings: "'FILL' 1" }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Login Card & Credentials */}
+              <div className="lg:col-span-5 flex flex-col justify-center bg-surface-container-lowest rounded-2xl p-6 sm:p-10 shadow-sm border border-outline-variant/40 relative">
+                <div className="max-w-md w-full mx-auto space-y-6">
+                  {/* Section Title */}
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 text-primary font-space-grotesk text-xs uppercase tracking-wider font-semibold">
+                      <Icon name={!isSignUp ? 'lock' : 'verified'} className="text-base" />
+                      <span>{!isSignUp ? 'Secure Access' : '14-Day Free Trial'}</span>
+                    </div>
+                    <h2 className="font-space-grotesk text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
+                      {!isSignUp ? 'Welcome back' : 'Create your account'}
+                    </h2>
+                    <p className="text-sm text-outline">
+                      {!isSignUp
+                        ? 'Sign in to monitor your pantry stock and nutrient health.'
+                        : 'Start tracking your kitchen inventory with zero commitments.'}
+                    </p>
+                  </div>
+
+                  {/* Social Buttons Group */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-space-grotesk text-xs font-semibold shadow-sm border border-outline-variant/30 active:scale-[0.98]"
+                      type="button"
+                    >
+                      <svg className="w-4 h-4" viewBox="0 0 24 24">
+                        <path
+                          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                          fill="#4285F4"
+                        />
+                        <path
+                          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                          fill="#34A853"
+                        />
+                        <path
+                          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                          fill="#FBBC05"
+                        />
+                        <path
+                          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                          fill="#EA4335"
+                        />
+                      </svg>
+                      <span>Google</span>
+                    </button>
+                    <button
+                      className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-space-grotesk text-xs font-semibold shadow-sm border border-outline-variant/30 active:scale-[0.98]"
+                      type="button"
+                    >
+                      <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.92-2.85-.9.04-2 .6-2.65 1.35-.58.67-1.09 1.74-.95 2.77.99.08 2.03-.52 2.68-1.27z" />
+                      </svg>
+                      <span>Apple</span>
+                    </button>
+                  </div>
+
+                  {/* Divider */}
+                  <div className="relative flex items-center justify-center">
+                    <div className="w-full h-px bg-surface-container-high" />
+                    <span className="absolute px-3 bg-surface-container-lowest text-outline font-space-grotesk text-[11px] font-semibold uppercase tracking-wider">
+                      {!isSignUp ? 'or sign in with email' : 'or sign up with email'}
+                    </span>
+                  </div>
+
+                  {/* ===== SIGN IN FORM ===== */}
+                  {!isSignUp && (
+                    <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+                      {/* Email Field */}
+                      <div className="space-y-1.5">
+                        <label
+                          className="block font-space-grotesk text-xs uppercase tracking-wider text-on-surface font-semibold"
+                          htmlFor="email"
+                        >
+                          Email Address
+                        </label>
+                        <div className="relative">
+                          <input
+                            className={`w-full bg-surface-container-low text-on-surface px-4 py-3 rounded-xl text-sm focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all placeholder:text-outline border ${
+                              errors.email ? 'border-error ring-1 ring-error' : 'border-transparent'
+                            }`}
+                            id="email"
+                            name="email"
+                            placeholder="name@cleanpantry.io"
+                            required
+                            type="email"
+                            value={email}
+                            onChange={(e) => {
+                              setEmail(e.target.value);
+                              clearError('email');
+                            }}
+                          />
+                          <span className="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">
+                            alternate_email
+                          </span>
+                        </div>
+                        {errors.email && (
+                          <p className="text-xs text-error mt-1">{errors.email}</p>
+                        )}
+                      </div>
+
+                      {/* Password Field */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <label
+                            className="block font-space-grotesk text-xs uppercase tracking-wider text-on-surface font-semibold"
+                            htmlFor="password"
+                          >
+                            Password
+                          </label>
+                          <a
+                            className="font-space-grotesk text-xs text-primary underline hover:text-on-surface transition-colors"
+                            href="#forgot"
+                          >
+                            Forgot password?
+                          </a>
+                        </div>
+                        <div className="relative">
+                          <input
+                            className={`w-full bg-surface-container-low text-on-surface px-4 py-3 rounded-xl text-sm focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all placeholder:text-outline pr-11 border ${
+                              errors.password
+                                ? 'border-error ring-1 ring-error'
+                                : 'border-transparent'
+                            }`}
+                            id="password"
+                            name="password"
+                            placeholder="••••••••"
+                            required
+                            type={showPassword ? 'text' : 'password'}
+                            value={password}
+                            onChange={(e) => {
+                              setPassword(e.target.value);
+                              clearError('password');
+                            }}
+                          />
+                          <button
+                            aria-label="Toggle password visibility"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1 flex items-center justify-center transition-colors"
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                          >
+                            <Icon
+                              name={showPassword ? 'visibility_off' : 'visibility'}
+                              className="text-[18px]"
+                            />
+                          </button>
+                        </div>
+                        {errors.password && (
+                          <p className="text-xs text-error mt-1">{errors.password}</p>
+                        )}
+                      </div>
+
+                      {/* Remember Me & Security Status */}
+                      <div className="flex items-center justify-between pt-1">
+                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                          <input
+                            checked={remember}
+                            className="w-4 h-4 rounded text-primary focus:ring-primary border-outline-variant cursor-pointer"
+                            id="rememberMe"
+                            type="checkbox"
+                            onChange={(e) => setRemember(e.target.checked)}
+                          />
+                          <span className="text-xs sm:text-sm text-on-surface-variant">
+                            Remember this device
+                          </span>
+                        </label>
+                        <span className="font-space-grotesk text-[11px] font-semibold text-primary uppercase flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-volt" />
+                          256-Bit Encrypted
+                        </span>
+                      </div>
+
+                      {/* Primary Action Button */}
+                      <button
+                        className="w-full py-3.5 px-4 rounded-xl bg-volt text-volt-dark hover:bg-volt-dim transition-all duration-150 font-space-grotesk text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md active:translate-y-0.5 disabled:opacity-75 disabled:cursor-not-allowed"
+                        id="submitBtn"
+                        type="submit"
+                        disabled={status === 'submitting'}
+                      >
+                        {status === 'submitting' ? (
+                          <>
+                            <span className="w-4 h-4 border-2 border-volt-dark border-t-transparent rounded-full animate-spin" />
+                            <span>Validating Access...</span>
+                          </>
+                        ) : status === 'success' ? (
+                          <>
+                            <span>Connected</span>
+                            <Icon name="check" className="text-lg font-bold" />
+                          </>
+                        ) : (
+                          <>
+                            <span>Sign In to Pantry</span>
+                            <Icon name="arrow_forward" className="text-lg font-bold" />
+                          </>
+                        )}
+                      </button>
+
+                      {/* Instant Guest Demo Button */}
+                      <button
+                        className="w-full py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-on-surface font-space-grotesk text-xs font-semibold flex items-center justify-center gap-2 border border-outline-variant/40 active:scale-[0.98]"
+                        type="button"
+                        onClick={handleGuestDemo}
+                        disabled={status === 'submitting'}
+                      >
+                        <Icon name="explore" className="text-[17px] text-primary" />
+                        <span>Try Instant Guest Demo</span>
+                      </button>
+                    </form>
+                  )}
+
+                  {/* ===== SIGN UP / TRIAL FORM ===== */}
+                  {isSignUp && (
+                    <form className="space-y-4" onSubmit={handleRegister} noValidate>
+                      {/* Full Name */}
+                      <div className="space-y-1.5">
+                        <label
+                          className="block font-space-grotesk text-xs uppercase tracking-wider text-on-surface font-semibold"
+                          htmlFor="fullName"
+                        >
+                          Full Name
+                        </label>
+                        <input
+                          className={`w-full bg-surface-container-low text-on-surface px-4 py-3 rounded-xl text-sm focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all placeholder:text-outline border ${
+                            registerErrors.fullName
+                              ? 'border-error ring-1 ring-error'
+                              : 'border-transparent'
+                          }`}
+                          id="fullName"
+                          name="fullName"
+                          placeholder="Alex Carter"
+                          type="text"
+                          value={fullName}
+                          onChange={(e) => {
+                            setFullName(e.target.value);
+                            clearRegisterError('fullName');
+                          }}
+                        />
+                        {registerErrors.fullName && (
+                          <p className="text-xs text-error mt-1">{registerErrors.fullName}</p>
+                        )}
+                      </div>
+
+                      {/* Email Field */}
+                      <div className="space-y-1.5">
+                        <label
+                          className="block font-space-grotesk text-xs uppercase tracking-wider text-on-surface font-semibold"
+                          htmlFor="reg-email"
+                        >
+                          Email Address
+                        </label>
+                        <input
+                          className={`w-full bg-surface-container-low text-on-surface px-4 py-3 rounded-xl text-sm focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all placeholder:text-outline border ${
+                            registerErrors.email
+                              ? 'border-error ring-1 ring-error'
+                              : 'border-transparent'
+                          }`}
+                          id="reg-email"
+                          name="email"
+                          placeholder="name@cleanpantry.io"
+                          type="email"
+                          value={email}
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            clearRegisterError('email');
+                          }}
+                        />
+                        {registerErrors.email && (
+                          <p className="text-xs text-error mt-1">{registerErrors.email}</p>
+                        )}
+                      </div>
+
+                      {/* Password Field */}
+                      <div className="space-y-1.5">
+                        <label
+                          className="block font-space-grotesk text-xs uppercase tracking-wider text-on-surface font-semibold"
+                          htmlFor="reg-password"
+                        >
+                          Password
+                        </label>
+                        <div className="relative">
+                          <input
+                            className={`w-full bg-surface-container-low text-on-surface px-4 py-3 rounded-xl text-sm focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all placeholder:text-outline pr-11 border ${
+                              registerErrors.password
+                                ? 'border-error ring-1 ring-error'
+                                : 'border-transparent'
+                            }`}
+                            id="reg-password"
+                            name="password"
+                            placeholder="At least 8 characters"
+                            type={showPassword ? 'text' : 'password'}
+                            value={password}
+                            onChange={(e) => {
+                              setPassword(e.target.value);
+                              clearRegisterError('password');
+                            }}
+                          />
+                          <button
+                            aria-label="Toggle password visibility"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1 flex items-center justify-center transition-colors"
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                          >
+                            <Icon
+                              name={showPassword ? 'visibility_off' : 'visibility'}
+                              className="text-[18px]"
+                            />
+                          </button>
+                        </div>
+                        {registerErrors.password && (
+                          <p className="text-xs text-error mt-1">{registerErrors.password}</p>
+                        )}
+                      </div>
+
+                      {/* Confirm Password Field */}
+                      <div className="space-y-1.5">
+                        <label
+                          className="block font-space-grotesk text-xs uppercase tracking-wider text-on-surface font-semibold"
+                          htmlFor="confirmPassword"
+                        >
+                          Confirm Password
+                        </label>
+                        <input
+                          className={`w-full bg-surface-container-low text-on-surface px-4 py-3 rounded-xl text-sm focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary transition-all placeholder:text-outline border ${
+                            registerErrors.confirmPassword
+                              ? 'border-error ring-1 ring-error'
+                              : 'border-transparent'
+                          }`}
+                          id="confirmPassword"
+                          name="confirmPassword"
+                          placeholder="Re-enter your password"
+                          type={showPassword ? 'text' : 'password'}
+                          value={confirmPassword}
+                          onChange={(e) => {
+                            setConfirmPassword(e.target.value);
+                            clearRegisterError('confirmPassword');
+                          }}
+                        />
+                        {registerErrors.confirmPassword && (
+                          <p className="text-xs text-error mt-1">
+                            {registerErrors.confirmPassword}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Trial perks list */}
+                      <ul className="space-y-1.5 rounded-xl bg-surface-container-low border border-outline-variant/40 p-3 text-xs">
+                        {[
+                          'Barcode & receipt auto-scan',
+                          'Smart 48-hour expiry notifications',
+                          'Zero-waste recipe matching',
+                        ].map((perk) => (
+                          <li
+                            key={perk}
+                            className="flex items-center gap-2 text-on-surface-variant font-medium"
+                          >
+                            <Icon name="check_circle" className="text-[16px] text-primary" />
+                            <span>{perk}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {/* Terms agreement */}
+                      <div>
+                        <label className="flex items-start gap-2.5 cursor-pointer">
+                          <input
+                            checked={agreeTerms}
+                            className="mt-0.5 w-4 h-4 rounded text-primary focus:ring-primary border-outline-variant"
+                            type="checkbox"
+                            onChange={(e) => {
+                              setAgreeTerms(e.target.checked);
+                              clearRegisterError('agreeTerms');
+                            }}
+                          />
+                          <span className="text-xs text-on-surface-variant select-none">
+                            I agree to the <a className="text-primary underline" href="#terms">Terms</a> and{' '}
+                            <a className="text-primary underline" href="#privacy">Privacy Policy</a>. Start my free trial ending {trialEndLabel}.
+                          </span>
+                        </label>
+                        {registerErrors.agreeTerms && (
+                          <p className="mt-1 text-xs text-error">{registerErrors.agreeTerms}</p>
+                        )}
+                      </div>
+
+                      {/* Primary CTA */}
+                      <button
+                        className="w-full py-3.5 px-4 rounded-xl bg-volt text-volt-dark hover:bg-volt-dim transition-all duration-150 font-space-grotesk text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md active:translate-y-0.5 disabled:opacity-75 disabled:cursor-not-allowed"
+                        type="submit"
+                        disabled={status === 'submitting'}
+                      >
+                        {status === 'submitting' ? (
+                          <>
+                            <span className="w-4 h-4 border-2 border-volt-dark border-t-transparent rounded-full animate-spin" />
+                            <span>Creating Trial Account...</span>
+                          </>
+                        ) : status === 'success' ? (
+                          <>
+                            <span>Account Activated</span>
+                            <Icon name="check" className="text-lg font-bold" />
+                          </>
+                        ) : (
+                          <>
+                            <span>Start Free 14-Day Trial</span>
+                            <Icon name="rocket_launch" className="text-lg font-bold" />
+                          </>
+                        )}
+                      </button>
+                    </form>
+                  )}
+
+                  {/* Feedback Toast */}
+                  {status === 'success' && (
+                    <div className="p-3 rounded-xl bg-surface-container text-on-surface text-xs flex items-center gap-2 border border-primary/20 animate-fade-in">
+                      <Icon name="check_circle" className="text-primary text-base" />
+                      <span>Authentication verified. Loading nutritional dashboard...</span>
+                    </div>
+                  )}
+
+                  {/* Bottom Switch Link */}
+                  <div className="pt-2 text-center bg-surface-container-low rounded-xl p-3 border border-outline-variant/30">
+                    <p className="text-xs sm:text-sm text-outline">
+                      {!isSignUp ? (
+                        <>
+                          Don't have an account?
+                          <button
+                            type="button"
+                            onClick={() => switchMode(true)}
+                            className="text-on-surface font-space-grotesk font-semibold underline hover:text-primary transition-colors ml-1.5"
+                          >
+                            Start tracking free / Sign Up
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          Already have an account?
+                          <button
+                            type="button"
+                            onClick={() => switchMode(false)}
+                            className="text-on-surface font-space-grotesk font-semibold underline hover:text-primary transition-colors ml-1.5"
+                          >
+                            Sign in instead
+                          </button>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Password */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-label-md font-label-md text-on-surface" htmlFor="password">
-                  Password
-                </label>
-                <a className="text-label-md font-label-md text-secondary hover:underline transition-colors" href="#">
-                  Forgot password?
+            {/* Quick Footer Metadata */}
+            <footer className="flex flex-col sm:flex-row items-center justify-between pt-8 mt-6 text-outline text-xs gap-3">
+              <div>© 2026 Pantry Pal Technologies Inc. All rights reserved.</div>
+              <div className="flex items-center gap-6 font-space-grotesk text-[11px] font-semibold uppercase tracking-wider">
+                <a className="hover:text-on-surface transition-colors" href="#privacy">
+                  Nutrient Data Privacy
+                </a>
+                <a className="hover:text-on-surface transition-colors" href="#terms">
+                  Terms of Inventory
+                </a>
+                <a className="hover:text-on-surface transition-colors" href="#system">
+                  USDA Nutrition API Linked
                 </a>
               </div>
-              <div className="relative rounded-lg shadow-sm">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
-                  <Icon name="lock" className="text-[18px]" />
-                </div>
-                <input
-                  className={`${inputBase} pl-10 pr-11 ${inputState('password')}`}
-                  id="password"
-                  name="password"
-                  placeholder="Enter your password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    clearError('password');
-                  }}
-                />
-                <button
-                  aria-label="Toggle password visibility"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-on-surface transition-colors"
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                >
-                  <Icon name={showPassword ? 'visibility_off' : 'visibility'} className="text-[18px]" />
-                </button>
-              </div>
-              {errors.password && (
-                <p className="mt-1.5 text-body-sm font-body-sm text-error">{errors.password}</p>
-              )}
-            </div>
-
-            {/* Remember me */}
-            <div className="flex items-center justify-between pt-1">
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input
-                  className="w-4 h-4 rounded text-primary focus:ring-primary border-outline-variant"
-                  type="checkbox"
-                  name="remember"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                />
-                <span className="text-body-sm font-body-sm text-on-surface-variant select-none">Remember me</span>
-              </label>
-            </div>
-
-            {/* Primary CTA */}
-            <div className="pt-2">
-              <button
-                className="w-full flex items-center justify-center gap-2 py-3 px-6 bg-primary-container hover:bg-primary text-on-primary rounded-lg text-title-sm font-title-sm transition-all duration-150 active:scale-[0.98] shadow-sm hover:shadow-md disabled:opacity-70 disabled:cursor-not-allowed"
-                type="submit"
-                disabled={status === 'submitting'}
-              >
-                <span>{submitLabel}</span>
-                <Icon
-                  name={submitIcon}
-                  className={`text-[18px] ${status === 'submitting' ? 'animate-spin' : ''}`}
-                />
-              </button>
-            </div>
-
-            {/* Guest demo */}
-            <div>
-              <button
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-primary rounded-lg text-title-sm font-title-sm transition-all duration-150 active:scale-[0.98]"
-                type="button"
-                onClick={handleGuestDemo}
-              >
-                <Icon name="explore" className="text-[18px] text-tertiary" />
-                <span>Try Instant Guest Demo</span>
-              </button>
-            </div>
-          </form>
-          )}
-
-          {/* ===== REGISTER FORM ===== */}
-          {isSignUp && (
-          <form className="space-y-4" onSubmit={handleRegister} noValidate>
-            {/* Full name */}
-            <div>
-              <label className="block text-label-md font-label-md text-on-surface mb-1.5" htmlFor="fullName">
-                Full Name
-              </label>
-              <div className="relative rounded-lg shadow-sm">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
-                  <Icon name="person" className="text-[18px]" />
-                </div>
-                <input
-                  className={`${inputBase} pl-10 pr-3.5 ${
-                    registerErrors.fullName ? 'border-error ring-1 ring-error' : 'border-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container'
-                  }`}
-                  id="fullName"
-                  name="fullName"
-                  placeholder="Alex Carter"
-                  type="text"
-                  autoComplete="name"
-                  value={fullName}
-                  onChange={(e) => {
-                    setFullName(e.target.value);
-                    clearRegisterError('fullName');
-                  }}
-                />
-              </div>
-              {registerErrors.fullName && (
-                <p className="mt-1.5 text-body-sm font-body-sm text-error">{registerErrors.fullName}</p>
-              )}
-            </div>
-
-            {/* Email */}
-            <div>
-              <label className="block text-label-md font-label-md text-on-surface mb-1.5" htmlFor="register-email">
-                Email Address
-              </label>
-              <div className="relative rounded-lg shadow-sm">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
-                  <Icon name="mail" className="text-[18px]" />
-                </div>
-                <input
-                  className={`${inputBase} pl-10 pr-3.5 ${
-                    registerErrors.email ? 'border-error ring-1 ring-error' : 'border-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container'
-                  }`}
-                  id="register-email"
-                  name="register-email"
-                  placeholder="alex@kitchenpal.com"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    clearRegisterError('email');
-                  }}
-                />
-              </div>
-              {registerErrors.email && (
-                <p className="mt-1.5 text-body-sm font-body-sm text-error">{registerErrors.email}</p>
-              )}
-            </div>
-
-            {/* Password */}
-            <div>
-              <label className="block text-label-md font-label-md text-on-surface mb-1.5" htmlFor="register-password">
-                Password
-              </label>
-              <div className="relative rounded-lg shadow-sm">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
-                  <Icon name="lock" className="text-[18px]" />
-                </div>
-                <input
-                  className={`${inputBase} pl-10 pr-11 ${
-                    registerErrors.password ? 'border-error ring-1 ring-error' : 'border-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container'
-                  }`}
-                  id="register-password"
-                  name="register-password"
-                  placeholder="At least 8 characters"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    clearRegisterError('password');
-                  }}
-                />
-                <button
-                  aria-label="Toggle password visibility"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-on-surface transition-colors"
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                >
-                  <Icon name={showPassword ? 'visibility_off' : 'visibility'} className="text-[18px]" />
-                </button>
-              </div>
-              {registerErrors.password && (
-                <p className="mt-1.5 text-body-sm font-body-sm text-error">{registerErrors.password}</p>
-              )}
-            </div>
-
-            {/* Confirm password */}
-            <div>
-              <label className="block text-label-md font-label-md text-on-surface mb-1.5" htmlFor="confirmPassword">
-                Confirm Password
-              </label>
-              <div className="relative rounded-lg shadow-sm">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-outline">
-                  <Icon name="lock" className="text-[18px]" />
-                </div>
-                <input
-                  className={`${inputBase} pl-10 pr-3.5 ${
-                    registerErrors.confirmPassword ? 'border-error ring-1 ring-error' : 'border-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container'
-                  }`}
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  placeholder="Re-enter your password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(e) => {
-                    setConfirmPassword(e.target.value);
-                    clearRegisterError('confirmPassword');
-                  }}
-                />
-              </div>
-              {registerErrors.confirmPassword && (
-                <p className="mt-1.5 text-body-sm font-body-sm text-error">{registerErrors.confirmPassword}</p>
-              )}
-            </div>
-
-            {/* Trial perks (adapted from AI Stitch feature highlights) */}
-            <ul className="space-y-1.5 rounded-lg bg-surface-container-low border border-outline-variant/40 p-3">
-              {[
-                'Barcode & receipt auto-scan',
-                'Smart 48-hour expiry alerts',
-                'Zero-waste recipe matching',
-              ].map((perk) => (
-                <li key={perk} className="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant">
-                  <Icon name="check_circle" className="text-[16px] text-primary" />
-                  {perk}
-                </li>
-              ))}
-            </ul>
-
-            {/* Terms agreement */}
-            <div>
-              <label className="flex items-start gap-2.5 cursor-pointer">
-                <input
-                  className="mt-0.5 w-4 h-4 rounded text-primary focus:ring-primary border-outline-variant"
-                  type="checkbox"
-                  name="agreeTerms"
-                  checked={agreeTerms}
-                  onChange={(e) => {
-                    setAgreeTerms(e.target.checked);
-                    clearRegisterError('agreeTerms');
-                  }}
-                />
-                <span className="text-body-sm font-body-sm text-on-surface-variant select-none">
-                  I agree to the <a className="text-primary hover:underline" href="#">Terms</a> and{' '}
-                  <a className="text-primary hover:underline" href="#">Privacy Policy</a>. Start my free trial ending {trialEndLabel}.
-                </span>
-              </label>
-              {registerErrors.agreeTerms && (
-                <p className="mt-1.5 text-body-sm font-body-sm text-error">{registerErrors.agreeTerms}</p>
-              )}
-            </div>
-
-            {/* Primary CTA */}
-            <div className="pt-1">
-              <button
-                className="w-full flex items-center justify-center gap-2 py-3 px-6 bg-primary-container hover:bg-primary text-on-primary rounded-lg text-title-sm font-title-sm transition-all duration-150 active:scale-[0.98] shadow-sm hover:shadow-md disabled:opacity-70 disabled:cursor-not-allowed"
-                type="submit"
-                disabled={status === 'submitting'}
-              >
-                <span>{registerLabel}</span>
-                <Icon
-                  name={registerIcon}
-                  className={`text-[18px] ${status === 'submitting' ? 'animate-spin' : ''}`}
-                />
-              </button>
-            </div>
-          </form>
-          )}
-
-          {/* In-card mode switch link */}
-          <p className="text-center text-body-md font-body-md text-on-surface-variant mt-6">
-            {!isSignUp ? (
-              <>
-                Don't have an account?{' '}
-                <button className="font-title-sm text-primary hover:underline" type="button" onClick={() => switchMode(true)}>
-                  Create an account (Free 14-day trial)
-                </button>
-              </>
-            ) : (
-              <>
-                Already have an account?{' '}
-                <button className="font-title-sm text-primary hover:underline" type="button" onClick={() => switchMode(false)}>
-                  Sign in instead
-                </button>
-              </>
-            )}
-          </p>
-
-        </div>
-
-        {/* Footer */}
-        <div className="w-full pt-4 flex flex-wrap justify-between items-center text-body-sm font-body-sm text-outline">
-          <p>© 2026 Pantry Pal Technologies.</p>
-          <div className="flex gap-4">
-            <a className="hover:text-primary transition-colors" href="#">
-              Privacy
-            </a>
-            <a className="hover:text-primary transition-colors" href="#">
-              Terms
-            </a>
-            <a className="hover:text-primary transition-colors" href="#">
-              Security
-            </a>
+            </footer>
           </div>
         </div>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }

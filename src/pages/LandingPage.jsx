@@ -1,4 +1,5 @@
 import Icon from '../components/Icon.jsx';
+import logoImg from '../assets/logo.png';
 
 /**
  * LandingPage — the marketing entry screen (adapted from the AI Stitch design).
@@ -40,8 +41,8 @@ export default function LandingPage({ onSignIn, onGetStarted }) {
       <header className="w-full border-b border-outline-variant/50 bg-background/90 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
           <a className="flex items-center gap-2.5 group" href="#" aria-label="Pantry Pal Home">
-            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm">
-              <Icon name="kitchen" className="text-[20px]" />
+            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white p-1 flex items-center justify-center shadow-sm border border-outline-variant/30">
+              <img src={logoImg} alt="Pantry Pal Logo" className="w-full h-full object-contain" />
             </span>
             <span className="text-title-md sm:text-title-lg font-title-lg font-bold tracking-tight text-primary">PantryPal</span>
           </a>

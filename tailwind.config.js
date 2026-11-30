@@ -52,6 +52,12 @@ export default {
         'surface-container-high': '#e8e8ea',
         'inverse-on-surface': '#f0f0f3',
         'on-primary-fixed-variant': '#224f39',
+        volt: {
+          DEFAULT: '#d4ff00',
+          dim: '#b0d500',
+          fixed: '#caf300',
+          dark: '#171e00',
+        },
       },
       borderRadius: {
         DEFAULT: '0.25rem',
@@ -72,6 +78,8 @@ export default {
         'space-lg': '1.5rem',
       },
       fontFamily: {
+        'space-grotesk': ['"Space Grotesk"', 'sans-serif'],
+        'hanken-grotesk': ['"Hanken Grotesk"', 'sans-serif'],
         'headline-xl-mobile': ['Epilogue'],
         'body-md': ['Plus Jakarta Sans'],
         'headline-lg-mobile': ['Epilogue'],
