@@ -1,393 +1,388 @@
-import Icon from '../components/Icon.jsx';
-import logoImg from '../assets/logo.png';
+import {
+  Leaf,
+  ArrowRight,
+  ScanLine,
+  Refrigerator,
+  Apple,
+  Minus,
+  Plus,
+  Sparkles,
+  Clock,
+  Heart,
+import { BrandLogo, Button, Card } from '../components/ui/index.js';
 
-const FEATURES = [
-  {
-    icon: 'qr_code_scanner',
-    tag: 'AUTO-INGEST',
-    title: 'Barcode & Receipt Smart Scan',
-    body: 'Digitize physical supermarket receipts or scan product barcodes in seconds to instantly populate shelf inventory without tedious manual typing.',
-  },
-  {
-    icon: 'notifications_active',
-    tag: 'PREVENT SPOILAGE',
-    title: 'Smart 48h Expiry Radar',
-    body: 'Proactive, gentle notifications alert you 48 hours before dairy, fresh produce, and herbs pass their culinary peak, keeping waste at zero.',
-  },
-  {
-    icon: 'menu_book',
-    tag: 'CULINARY SYNERGY',
-    title: 'Zero-Waste Recipe Matching',
-    body: 'Instantly generates balanced, chef-crafted recipes using only ingredients already sitting on your shelves, turning potential waste into dinner.',
-  },
-  {
-    icon: 'donut_large',
-    tag: 'HEALTH TELEMETRY',
-    title: 'Macro & Micronutrient Tracking',
-    body: 'Automatically monitor dietary balance and freshness indexes across your entire pantry inventory with surgical, data-driven precision.',
-  },
-];
+const HERO_IMAGE =
+  'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80';
 
-const STATS = [
-  { label: 'Annual Household Savings', value: '$1,200+' },
-  { label: 'Food Waste Eliminated', value: '94%' },
-  { label: 'Active Mindful Cooks', value: '15,000+' },
-  { label: 'Average User Rating', value: '4.9 / 5.0' },
+const FEATURE_RECIPES = [
+  {
+    title: 'Lemon garlic pasta',
+    meta: '25 min · 2 servings',
+    badge: 'Ready',
+    image:
+      'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=400&q=80',
+  },
+  {
+    title: 'Tomato & white bean toast',
+    meta: '15 min · 1 serving',
+    badge: 'Ready',
+    image:
+      'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=400&q=80',
+  },
+  {
+    title: 'Green veggie frittata',
+    meta: '30 min · 4 servings',
+    badge: 'Missing 1 item',
+    expiring: true,
+    image:
+      'https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=400&q=80',
+  },
 ];
 
 export default function LandingPage({ onSignIn, onGetStarted }) {
   return (
-    <div className="min-h-screen w-full bg-surface text-on-surface antialiased font-body-md selection:bg-volt selection:text-volt-dark">
-      {/* Top Navigation */}
-      <header className="w-full border-b border-outline-variant/30 bg-surface/90 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
-          <a className="flex items-center gap-3 group" href="#" aria-label="Pantry Pal Home">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface-container-lowest p-1.5 flex items-center justify-center shadow-sm border border-outline-variant/30 group-hover:scale-105 transition-transform">
-              <img src={logoImg} alt="Pantry Pal Logo" className="w-full h-full object-contain" />
-            </div>
-            <span className="font-space-grotesk text-headline-sm uppercase tracking-wider text-inverse-surface font-bold">
-              PANTRY PAL
-            </span>
+    <div className="min-h-[100dvh] w-full bg-light-surface text-light-on-surface flex flex-col">
+      {/* Frosted Top Navigation */}
+      <header className="sticky top-0 z-50 w-full border-b border-light-outline bg-light-surface/80 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-page-margin sm:px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+          <a
+            href="#top"
+            className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-lg"
+            aria-label="PantryPal home"
+          >
+            <BrandLogo className="h-6 w-auto text-light-on-surface" />
           </a>
 
-          <nav className="hidden md:flex items-center gap-8 font-space-grotesk text-xs uppercase tracking-wider font-semibold text-outline">
-            <a className="text-inverse-surface hover:text-primary transition-colors" href="#features">
+          <nav
+            aria-label="Website navigation"
+            className="hidden md:flex items-center gap-gutter-xl"
+          >
+            <a
+              href="#features"
+              className="font-title text-title-md text-light-on-surface-variant hover:text-light-on-surface transition-colors"
+            >
               Features
             </a>
-            <a className="hover:text-inverse-surface transition-colors" href="#telemetry">
-              Telemetry
+            <a
+              href="#how-it-works"
+              className="font-title text-title-md text-light-on-surface-variant hover:text-light-on-surface transition-colors"
+            >
+              How it works
             </a>
-            <a className="hover:text-inverse-surface transition-colors" href="#stats">
-              Impact
-            </a>
-            <a className="hover:text-inverse-surface transition-colors" href="#testimonial">
-              Testimonial
+            <a
+              href="#recipes"
+              className="font-title text-title-md text-light-on-surface-variant hover:text-light-on-surface transition-colors"
+            >
+              Recipes
             </a>
           </nav>
 
-          <div className="flex items-center gap-3 sm:gap-4">
-            <button
-              className="text-xs sm:text-sm font-space-grotesk font-semibold text-on-surface hover:text-primary transition-colors px-2 py-1.5"
-              onClick={onSignIn}
-              type="button"
-            >
-              Sign In
-            </button>
-            <button
-              className="inline-flex items-center gap-2 bg-volt hover:bg-volt-dim text-volt-dark font-space-grotesk text-xs uppercase tracking-wider font-bold px-4 sm:px-5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all active:translate-y-0.5"
-              onClick={onGetStarted}
-              type="button"
-            >
-              <span>Get Started</span>
-              <Icon name="arrow_forward" className="text-[16px]" />
-            </button>
+          <div className="flex items-center gap-gutter-sm">
+            <Button variant="secondary" size="sm" onClick={onSignIn}>
+              Sign in
+            </Button>
+            <Button variant="primary" size="sm" onClick={onGetStarted}>
+              Get started
+            </Button>
           </div>
         </div>
       </header>
 
-      <main>
+      <main id="top" className="flex-1 w-full">
         {/* Hero Section */}
-        <section className="relative pt-12 sm:pt-16 lg:pt-20 pb-16 sm:pb-24 overflow-hidden">
-          {/* Subtle Ambient Radial Glow */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-volt/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            {/* Minimal Eyebrow */}
-            <div className="inline-block text-xs font-space-grotesk uppercase tracking-widest font-bold text-outline">
-              Smart Kitchen Telemetry · Zero Food Waste
+        <section className="max-w-7xl mx-auto px-page-margin sm:px-gutter-xl py-gutter-xl md:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div className="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-fresh-bg text-on-fresh self-start">
+              <Leaf className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="font-label text-label-md">Zero-waste kitchen companion</span>
             </div>
 
-            {/* Display Headline */}
-            <h1 className="font-space-grotesk text-4xl sm:text-5xl lg:text-6xl font-bold text-inverse-surface tracking-tight leading-[1.1] max-w-4xl mx-auto">
-              Eat smarter, waste zero, track nutrients.
+            <h1 className="font-display text-display-lg-mobile sm:text-display-lg text-light-on-surface text-balance">
+              Make something good with what you have.
             </h1>
 
-            {/* Grounded Subtext */}
-            <p className="max-w-2xl mx-auto text-sm sm:text-base text-outline leading-relaxed">
-              Organize your kitchen inventory with surgical precision. Synchronize pantry stock, stop
-              spoilage before it happens with 48-hour alerts, and turn shelf ingredients into wholesome meals.
+            <p className="font-body text-body-md text-light-on-surface-variant max-w-prose">
+              Scan groceries from a photo, track freshness before ingredients spoil, and cook
+              recipes built around what is already in your pantry.
             </p>
 
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
-              <button
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-volt hover:bg-volt-dim text-volt-dark font-space-grotesk text-sm uppercase tracking-wider font-bold shadow-md hover:shadow-lg transition-all active:translate-y-0.5"
-                onClick={onGetStarted}
-                type="button"
+            <div className="flex flex-wrap items-center gap-gutter-md">
+              <Button variant="primary" size="lg" onClick={onGetStarted}>
+                <span>Open PantryPal</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Button>
+              <a
+                href="#how-it-works"
+                className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-light-surface text-light-primary border border-light-outline font-title text-title-md hover:bg-light-surface-variant transition-colors"
               >
-                <span>Start Free 14-Day Trial</span>
-                <Icon name="arrow_forward" className="text-[18px]" />
-              </button>
-              <button
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-on-surface font-space-grotesk text-sm font-semibold transition-colors active:scale-[0.98]"
-                onClick={onSignIn}
-                type="button"
-              >
-                <span>Try Instant Guest Demo</span>
-              </button>
+                See how it works
+              </a>
             </div>
-          </div>
-        </section>
 
-        {/* Live Telemetry Showcase Frame */}
-        <section id="telemetry" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
-          <div className="bg-inverse-surface text-white rounded-2xl p-6 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
-            {/* Ambient Lighting */}
-            <div className="absolute -right-24 -top-24 w-96 h-96 bg-volt/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -left-16 bottom-0 w-80 h-80 bg-volt/5 rounded-full blur-2xl pointer-events-none" />
-
-            <div className="relative z-10 space-y-8">
-              {/* Header inside Showcase */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-white/10 gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-surface-container-lowest p-1.5 flex items-center justify-center shadow">
-                    <img src={logoImg} alt="Pantry Pal Emblem" className="w-full h-full object-contain" />
-                  </div>
-                  <div>
-                    <h2 className="font-space-grotesk text-lg font-bold text-white leading-tight">
-                      Live Kitchen Telemetry
-                    </h2>
-                    <p className="text-xs text-white/70">Continuous shelf monitoring active</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 text-xs font-space-grotesk text-white/80 font-medium bg-white/5 px-3 py-1.5 rounded-full border border-white/10 self-start sm:self-auto">
-                  <span className="w-2 h-2 rounded-full bg-volt animate-pulse" />
-                  <span>Real-time Pantry Status</span>
-                </div>
+            <div className="grid grid-cols-3 gap-gutter-md pt-gutter-lg border-t border-light-outline">
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-headline text-headline-md text-light-on-surface tabular-nums">
+                  182
+                </span>
+                <span className="font-body text-body-sm text-light-on-surface-variant">
+                  Pantry items tracked
+                </span>
               </div>
-
-              {/* 3 Telemetry Live Metric Bento Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* Metric 1 */}
-                <div className="bg-white/5 backdrop-blur-md rounded-xl p-5 space-y-3 border border-white/10">
-                  <div className="flex items-center justify-between text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold">
-                    <span>Macro Balance</span>
-                    <Icon name="donut_large" className="text-volt text-[18px]" />
-                  </div>
-                  <div className="font-space-grotesk text-3xl font-bold text-volt">94%</div>
-                  <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
-                    <div className="bg-volt h-full w-[94%]" />
-                  </div>
-                  <div className="text-xs text-white/80">Optimal nutrition synthesis ratio</div>
-                </div>
-
-                {/* Metric 2 */}
-                <div className="bg-white/5 backdrop-blur-md rounded-xl p-5 space-y-3 border border-white/10">
-                  <div className="flex items-center justify-between text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold">
-                    <span>Fresh Produce</span>
-                    <Icon name="eco" className="text-volt text-[18px]" />
-                  </div>
-                  <div className="font-space-grotesk text-3xl font-bold text-white">8 Items</div>
-                  <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
-                    <div className="bg-white h-full w-[80%]" />
-                  </div>
-                  <div className="text-xs text-white/80">Peak freshness inspection window</div>
-                </div>
-
-                {/* Metric 3 */}
-                <div className="bg-white/5 backdrop-blur-md rounded-xl p-5 space-y-3 border border-white/10">
-                  <div className="flex items-center justify-between text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold">
-                    <span>Zero-Waste Streak</span>
-                    <Icon name="local_fire_department" className="text-volt text-[18px]" />
-                  </div>
-                  <div className="font-space-grotesk text-3xl font-bold text-volt">14 Days</div>
-                  <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
-                    <div className="bg-volt h-full w-[100%]" />
-                  </div>
-                  <div className="text-xs text-white/80">Continuous active culinary streak</div>
-                </div>
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-headline text-headline-md text-light-on-surface tabular-nums">
+                  25 min
+                </span>
+                <span className="font-body text-body-sm text-light-on-surface-variant">
+                  Average cook time
+                </span>
               </div>
-
-              {/* Radar & Meal Pairing Cards */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
-                {/* Expiry Radar Preview */}
-                <div className="bg-white/5 rounded-xl p-5 border border-white/10 space-y-3">
-                  <div className="flex items-center justify-between text-xs font-space-grotesk font-semibold text-white">
-                    <div className="flex items-center gap-2">
-                      <Icon name="schedule" className="text-volt text-[18px]" />
-                      <span>Smart Expiry Radar</span>
-                    </div>
-                    <span className="text-volt bg-volt/10 px-2 py-0.5 rounded text-[11px]">
-                      2 Alerts Active
-                    </span>
-                  </div>
-                  <div className="space-y-2 pt-1">
-                    <div className="flex items-center justify-between p-2.5 rounded-lg bg-white/5 text-xs">
-                      <div>
-                        <div className="font-semibold text-white">Organic Greek Yogurt</div>
-                        <div className="text-white/60 text-[11px]">Fridge Door · 500g</div>
-                      </div>
-                      <span className="font-space-grotesk font-bold text-volt">Tomorrow</span>
-                    </div>
-                    <div className="flex items-center justify-between p-2.5 rounded-lg bg-white/5 text-xs">
-                      <div>
-                        <div className="font-semibold text-white">Baby Spinach</div>
-                        <div className="text-white/60 text-[11px]">Crisper Bin · 200g</div>
-                      </div>
-                      <span className="font-space-grotesk font-bold text-white/80">In 2 days</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Recipe Synergy Preview */}
-                <div className="bg-white/5 rounded-xl p-5 border border-white/10 flex flex-col justify-between space-y-3">
-                  <div className="flex items-center justify-between text-xs font-space-grotesk font-semibold text-white">
-                    <div className="flex items-center gap-2">
-                      <Icon name="restaurant" className="text-volt text-[18px]" />
-                      <span>Zero-Waste Recipe Synergy</span>
-                    </div>
-                    <span className="text-white/70 text-[11px]">Chef Curated</span>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-white/5 space-y-1.5">
-                    <div className="text-sm font-space-grotesk font-bold text-white">
-                      Creamy Spinach &amp; Lentil Dahl
-                    </div>
-                    <p className="text-xs text-white/70">
-                      Utilizes 4 items expiring within 48 hours directly from your crisper and pantry staples.
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={onGetStarted}
-                    className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 text-white font-space-grotesk text-xs uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    <span>Cook From Your Shelf</span>
-                    <Icon name="arrow_forward" className="text-[14px]" />
-                  </button>
-                </div>
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-headline text-headline-md text-light-on-surface tabular-nums">
+                  30%
+                </span>
+                <span className="font-body text-body-sm text-light-on-surface-variant">
+                  Less weekly waste
+                </span>
               </div>
             </div>
           </div>
-        </section>
 
-        {/* Stats Impact Bar */}
-        <section id="stats" className="border-y border-outline-variant/30 bg-surface-container-low py-12">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-              {STATS.map((stat) => (
-                <div key={stat.label} className="space-y-1">
-                  <div className="font-space-grotesk text-3xl sm:text-4xl font-bold text-inverse-surface">
-                    {stat.value}
-                  </div>
-                  <div className="text-xs text-outline font-medium">{stat.label}</div>
+          <div className="lg:col-span-6 flex flex-col gap-gutter-md">
+            <div className="rounded-xl overflow-hidden border border-light-outline shadow-sm bg-light-surface-variant">
+              <img
+                src={HERO_IMAGE}
+                alt="Fresh vegetables, greens, and groceries on a kitchen counter"
+                className="w-full aspect-[4/3] object-cover"
+              />
+            </div>
+
+            <Card
+              as="div"
+              variant="glass"
+              className="flex items-center justify-between gap-gutter-md"
+            >
+              <div className="flex items-center gap-gutter-sm min-w-0">
+                <div className="w-10 h-10 rounded-lg bg-fresh-bg text-on-fresh flex items-center justify-center shrink-0">
+                  <Refrigerator className="w-5 h-5" aria-hidden="true" />
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Core Pillars / Feature Bento Grid */}
-        <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-          <div className="text-center space-y-3 mb-12">
-            <div className="text-xs font-space-grotesk uppercase tracking-widest font-bold text-outline">
-              Comprehensive Kitchen Engine
-            </div>
-            <h2 className="font-space-grotesk text-3xl sm:text-4xl font-bold text-inverse-surface tracking-tight">
-              Built for high-performance home pantries
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {FEATURES.map((feature) => (
-              <div
-                key={feature.title}
-                className="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 border border-outline-variant/40 shadow-sm hover:shadow-md transition-shadow space-y-4"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center text-inverse-surface border border-outline-variant/30">
-                    <Icon name={feature.icon} className="text-[24px]" />
-                  </div>
-                  <span className="font-space-grotesk text-[10px] font-bold tracking-widest uppercase text-outline">
-                    {feature.tag}
+                <div className="flex flex-col min-w-0">
+                  <span className="font-title text-title-md text-light-on-surface truncate">
+                    Baby spinach &amp; 4 more
+                  </span>
+                  <span className="font-body text-body-sm text-light-on-surface-variant truncate">
+                    Extracted from grocery scan · Ready to save
                   </span>
                 </div>
-                <h3 className="font-space-grotesk text-xl font-bold text-inverse-surface">
-                  {feature.title}
-                </h3>
-                <p className="text-sm text-outline leading-relaxed">{feature.body}</p>
               </div>
+              <span className="px-gutter-sm py-gutter-xs rounded-full bg-fresh-bg text-on-fresh font-label text-label-md shrink-0">
+                Fresh
+              </span>
+            </Card>
+          </div>
+        </section>
+
+        {/* Asymmetric Feature Bento Grid */}
+        <section
+          id="features"
+          className="max-w-7xl mx-auto px-page-margin sm:px-gutter-xl py-gutter-xl md:py-section flex flex-col gap-gutter-lg"
+        >
+          <div className="flex flex-col gap-gutter-xs max-w-2xl">
+            <h2 className="font-headline text-headline-lg text-light-on-surface text-balance">
+              Built for fast weeknight cooking
+            </h2>
+            <p className="font-body text-body-md text-light-on-surface-variant">
+              Keep your fridge organized without manual spreadsheets. Every tool works together from
+              scan to plate.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <Card className="lg:col-span-7 flex flex-col justify-between gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-sm">
+                <div className="w-10 h-10 rounded-lg bg-light-surface border border-light-outline flex items-center justify-center text-light-on-surface">
+                  <ScanLine className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-headline text-headline-md text-light-on-surface">
+                  Snap groceries, skip typing
+                </h3>
+                <p className="font-body text-body-md text-light-on-surface-variant max-w-prose">
+                  Upload a photo of your groceries and review extracted item names, quantities, and
+                  purchase dates before saving them to your pantry.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-gutter-sm">
+                {[
+                  { name: 'Honeycrisp apples', date: 'Fresh · 5 pcs', qty: 5, icon: Apple },
+                  { name: 'Baby spinach', date: 'Fresh · 2 packs', qty: 2, icon: Leaf },
+                ].map(({ name, date, qty, icon: IconComp }) => (
+                  <div
+                    key={name}
+                    className="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-lg bg-fresh-bg border border-light-outline"
+                  >
+                    <div className="flex items-center gap-gutter-sm min-w-0">
+                      <div className="w-9 h-9 rounded-lg bg-lime text-on-lime flex items-center justify-center shrink-0">
+                        <IconComp className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="font-title text-title-md text-on-fresh truncate">
+                          {name}
+                        </span>
+                        <span className="font-body text-body-sm text-on-fresh">{date}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-gutter-sm shrink-0">
+                      <span className="w-7 h-7 rounded-full bg-light-surface border border-light-outline flex items-center justify-center text-light-on-surface">
+                        <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="font-title text-title-md text-on-fresh tabular-nums">
+                        {qty}
+                      </span>
+                      <span className="w-7 h-7 rounded-full bg-light-surface border border-light-outline flex items-center justify-center text-light-on-surface">
+                        <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card
+              variant="lime"
+              className="lg:col-span-5 flex flex-col justify-between gap-gutter-lg"
+            >
+              <div className="flex flex-col gap-gutter-sm">
+                <div className="w-10 h-10 rounded-lg bg-on-lime/10 flex items-center justify-center text-on-lime">
+                  <Clock className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-headline text-headline-md text-on-lime">
+                  Know what to cook first
+                </h3>
+                <p className="font-body text-body-md text-on-lime-tint">
+                  Color-coded freshness labels surface items that need attention before they expire,
+                  so nothing gets forgotten in the back of the fridge.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-gutter-xs">
+                <span className="px-gutter-md py-gutter-xs rounded-full bg-fresh-bg text-on-fresh font-label text-label-md">
+                  Fresh
+                </span>
+                <span className="px-gutter-md py-gutter-xs rounded-full bg-good-bg text-on-good font-label text-label-md">
+                  Good
+                </span>
+                <span className="px-gutter-md py-gutter-xs rounded-full bg-expiring-bg text-on-expiring font-label text-label-md">
+                  Expiring
+                </span>
+              </div>
+            </Card>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section
+          id="how-it-works"
+          className="max-w-7xl mx-auto px-page-margin sm:px-gutter-xl py-gutter-xl md:py-section flex flex-col gap-gutter-lg"
+        >
+          <h2 className="font-headline text-headline-lg text-light-on-surface">How it works</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            {[
+              {
+                step: '01',
+                title: 'Add groceries your way',
+                body: 'Snap a photo with Smart Input or add ingredients manually with zones, quantities, and expiry dates.',
+              },
+              {
+                step: '02',
+                title: 'Cook from your shelves',
+                body: 'Discover matches and AI recipes prioritized around ingredients that are expiring soon.',
+              },
+            ].map((item) => (
+              <Card key={item.step} className="flex flex-col gap-gutter-sm">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                  {item.step}
+                </span>
+                <h3 className="font-headline text-headline-md text-light-on-surface">
+                  {item.title}
+                </h3>
+                <p className="font-body text-body-md text-light-on-surface-variant">{item.body}</p>
+              </Card>
             ))}
           </div>
         </section>
 
-        {/* Editorial Testimonial Proof */}
-        <section id="testimonial" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
-          <div className="bg-inverse-surface text-white rounded-2xl p-8 sm:p-12 border border-white/10 shadow-xl relative overflow-hidden">
-            <div className="flex items-start gap-4 sm:gap-6">
-              <Icon name="format_quote" className="text-volt text-[36px] sm:text-[44px] shrink-0" />
-              <div className="space-y-4">
-                <p className="font-space-grotesk text-base sm:text-xl font-medium text-white italic leading-relaxed">
-                  “Pantry Pal transformed how we eat clean and prioritize fresh wholesome groceries. We
-                  eliminated grocery waste completely within our first three weeks.”
-                </p>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-2 border-t border-white/10 gap-2">
-                  <div>
-                    <div className="font-space-grotesk text-sm font-bold text-volt">
-                      Dr. Elena Ward
+        {/* Recipes Preview */}
+        <section
+          id="recipes"
+          className="max-w-7xl mx-auto px-page-margin sm:px-gutter-xl py-gutter-xl md:py-section flex flex-col gap-gutter-lg"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-gutter-md">
+            <div className="flex flex-col gap-gutter-xs">
+              <div className="inline-flex items-center gap-gutter-xs text-light-on-surface-variant font-label text-label-md">
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                <span>Pantry-first recipes</span>
+              </div>
+              <h2 className="font-headline text-headline-lg text-light-on-surface">
+                Ideas ready to cook tonight
+              </h2>
+            </div>
+            <Button variant="secondary" size="sm" onClick={onGetStarted}>
+              Explore recipes
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            {FEATURE_RECIPES.map((r) => (
+              <Card
+                key={r.title}
+                className="p-gutter-sm flex items-center justify-between gap-gutter-sm"
+              >
+                <div className="flex items-center gap-gutter-sm min-w-0">
+                  <img
+                    src={r.image}
+                    alt={r.title}
+                    className="w-16 h-16 rounded-md object-cover shrink-0 border border-light-outline"
+                    loading="lazy"
+                  />
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <h3 className="font-title text-title-md text-light-on-surface truncate">
+                      {r.title}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`px-2 py-0.5 rounded-full font-label text-label-sm ${
+                          r.expiring
+                            ? 'bg-expiring-bg text-on-expiring'
+                            : 'bg-lime text-on-lime'
+                        }`}
+                      >
+                        {r.badge}
+                      </span>
+                      <span className="font-body text-body-sm text-light-on-surface-variant">
+                        {r.meta}
+                      </span>
                     </div>
-                    <div className="text-xs text-white/70">Functional Nutritionist &amp; Author</div>
-                  </div>
-                  <div className="flex text-volt">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Icon
-                        key={i}
-                        name="star"
-                        className="text-[18px]"
-                        style={{ fontVariationSettings: "'FILL' 1" }}
-                      />
-                    ))}
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Bottom Call to Action */}
-        <section className="bg-surface-container-lowest border-t border-outline-variant/30 py-16 sm:py-20">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
-            <h2 className="font-space-grotesk text-3xl sm:text-4xl font-bold text-inverse-surface tracking-tight">
-              Start orchestrating your kitchen today
-            </h2>
-            <p className="text-sm sm:text-base text-outline max-w-xl mx-auto">
-              Join thousands of mindful home cooks preventing food waste, saving over $1,200 annually,
-              and tracking optimal daily nutrition.
-            </p>
-            <div className="pt-2">
-              <button
-                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-xl bg-volt hover:bg-volt-dim text-volt-dark font-space-grotesk text-sm uppercase tracking-wider font-bold shadow-md hover:shadow-lg transition-all active:translate-y-0.5"
-                onClick={onGetStarted}
-                type="button"
-              >
-                <span>Start Free 14-Day Trial</span>
-                <Icon name="arrow_forward" className="text-[18px]" />
-              </button>
-            </div>
+                <Heart
+                  className="w-5 h-5 text-light-on-surface-variant shrink-0"
+                  aria-hidden="true"
+                />
+              </Card>
+            ))}
           </div>
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="w-full border-t border-outline-variant/30 bg-surface py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-outline text-center sm:text-left">
-          <div className="flex items-center gap-2">
-            <span className="font-space-grotesk font-bold text-inverse-surface">PANTRY PAL</span>
-            <span>© 2026 Pantry Pal Technologies Inc. All rights reserved.</span>
-          </div>
-          <nav className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 font-space-grotesk text-[11px] font-semibold uppercase tracking-wider">
-            <a className="hover:text-inverse-surface transition-colors" href="#">
-              Privacy
-            </a>
-            <a className="hover:text-inverse-surface transition-colors" href="#">
-              Terms
-            </a>
-            <a className="hover:text-inverse-surface transition-colors" href="#">
-              Security
-            </a>
-          </nav>
+      <footer className="border-t border-light-outline bg-light-surface-variant">
+        <div className="max-w-7xl mx-auto px-page-margin sm:px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+          <BrandLogo className="h-5 w-auto text-light-on-surface" />
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            Smart pantry tracking &amp; zero-waste cooking companion.
+          </p>
+          <Button variant="primary" size="sm" onClick={onGetStarted}>
+            Get started
+          </Button>
         </div>
       </footer>
     </div>

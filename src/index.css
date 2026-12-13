@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-light-surface text-light-on-surface font-body antialiased;
+  }
+}
+
+@layer components {
+  .glass-surface {
+    @apply bg-light-surface/80 backdrop-blur-md border border-light-outline;
+  }
+}
+
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
   font-weight: normal;
@@ -19,8 +35,8 @@
 }
 
 .frosted-glass {
-  background: rgba(251, 249, 245, 0.88);
+  background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(219, 222, 228, 0.8);
 }
