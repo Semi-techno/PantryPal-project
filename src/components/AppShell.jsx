@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 import {
   LayoutDashboard,
   Refrigerator,
@@ -9,7 +9,7 @@ import {
   Menu,
   LogOut,
 } from 'lucide-react';
-import { BrandLogo } from './ui/index.js';
+import { BrandLogo, GlassSurface } from './ui/index.js';
 
 const SIDEBAR_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -28,6 +28,15 @@ export default function AppShell({
   children,
 }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+
+  const sidebarNavRef = useRef(null);
+  const sidebarItemRefs = useRef({});
+  const [sidebarIndicator, setSidebarIndicator] = useState({ top: 0, height: 0, ready: false });
+
+  const mobileNavRef = useRef(null);
+  const homeBtnRef = useRef(null);
+  const recipesBtnRef = useRef(null);
+  const [mobileIndicator, setMobileIndicator] = useState({ left: 0, width: 56, height: 56, ready: false });
 
   const displayName =
     user?.user_metadata?.full_name ||
@@ -49,6 +58,45 @@ export default function AppShell({
         { id: 'discover', label: 'Discover' },
         { id: 'saved', label: 'Saved' },
       ];
+
+  const activeMobileTabIndex = Math.max(
+    0,
+    mobileTabs.findIndex((tab) => tab.id === activeView)
+  );
+
+  useLayoutEffect(() => {
+    const updateSidebarIndicator = () => {
+      const activeEl = sidebarItemRefs.current[activeView];
+      if (!activeEl) return;
+      setSidebarIndicator({
+        top: activeEl.offsetTop,
+        height: activeEl.offsetHeight,
+        ready: true,
+      });
+    };
+
+    updateSidebarIndicator();
+    window.addEventListener('resize', updateSidebarIndicator);
+    return () => window.removeEventListener('resize', updateSidebarIndicator);
+  }, [activeView]);
+
+  useLayoutEffect(() => {
+    const updateMobileIndicator = () => {
+      const activeEl = isHomeSection ? homeBtnRef.current : recipesBtnRef.current;
+      const navEl = mobileNavRef.current;
+      if (!activeEl || !navEl) return;
+      setMobileIndicator({
+        left: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
+        height: activeEl.offsetHeight,
+        ready: true,
+      });
+    };
+
+    updateMobileIndicator();
+    window.addEventListener('resize', updateMobileIndicator);
+    return () => window.removeEventListener('resize', updateMobileIndicator);
+  }, [isHomeSection, isRecipeSection]);
 
   return (
     <div className="min-h-[100dvh] w-full bg-light-surface flex flex-col md:flex-row">
@@ -83,23 +131,54 @@ export default function AppShell({
           </div>
 
           {/* Navigation Links */}
-          <nav aria-label="Primary navigation" className="flex flex-col gap-gutter-xs">
+          <nav
+            ref={sidebarNavRef}
+            aria-label="Primary navigation"
+            className="relative flex flex-col gap-gutter-xs"
+          >
+            {sidebarIndicator.ready && (
+              <div
+                aria-hidden="true"
+                className="absolute left-0 right-0 top-0 rounded-xl pointer-events-none transition-[transform,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transform: `translateY(${sidebarIndicator.top}px)`,
+                  height: sidebarIndicator.height,
+                }}
+              >
+                <span className="absolute inset-0 rounded-xl bg-light-surface-variant pointer-events-none" />
+                <GlassSurface
+                  width="100%"
+                  height="100%"
+                  borderRadius={12}
+                  distortionScale={-24}
+                  displace={0.4}
+                  backgroundOpacity={0.16}
+                  saturation={1.25}
+                  borderWidth={0.12}
+                  blur={0}
+                  className="!absolute inset-0 pointer-events-none"
+                />
+              </div>
+            )}
             {SIDEBAR_ITEMS.map(({ id, label, icon: IconComp }) => {
               const active = activeView === id;
               return (
                 <button
                   key={id}
+                  ref={(el) => {
+                    sidebarItemRefs.current[id] = el;
+                  }}
                   type="button"
                   aria-current={active ? 'page' : undefined}
                   onClick={() => onSelectView(id)}
-                  className={`flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg font-title text-title-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary text-left ${
+                  className={`relative z-[1] flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-xl font-title text-title-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary text-left ${
                     active
-                      ? 'bg-lime text-on-lime'
-                      : 'text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-on-surface'
+                      ? 'text-light-on-surface'
+                      : 'text-light-on-surface-variant hover:bg-light-surface-variant/60 hover:text-light-on-surface'
                   }`}
                 >
-                  <IconComp className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
+                  <IconComp className="relative z-[1] w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span className="relative z-[1]">{label}</span>
                 </button>
               );
             })}
@@ -174,7 +253,7 @@ export default function AppShell({
         {/* Two-Tab Bar matching mobile stitch exports */}
         <nav
           aria-label={isHomeSection ? 'Home sections' : 'Recipe sections'}
-          className="grid grid-cols-2"
+          className="relative grid grid-cols-2"
         >
           {mobileTabs.map((tab) => {
             const active = activeView === tab.id;
@@ -185,16 +264,21 @@ export default function AppShell({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelectView(tab.id)}
-                className={`py-gutter-sm font-title text-title-md border-b-2 transition-colors duration-state-change focus-visible:outline-none ${
+                className={`py-gutter-sm font-title text-title-md transition-colors duration-state-change focus-visible:outline-none ${
                   active
-                    ? 'text-light-on-surface border-light-primary'
-                    : 'text-light-on-surface-variant border-transparent hover:text-light-on-surface'
+                    ? 'text-light-on-surface'
+                    : 'text-light-on-surface-variant hover:text-light-on-surface'
                 }`}
               >
                 {tab.label}
               </button>
             );
           })}
+          <span
+            aria-hidden="true"
+            className="absolute bottom-0 left-0 w-1/2 h-0.5 bg-light-on-surface pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: `translateX(${activeMobileTabIndex * 100}%)` }}
+          />
         </nav>
       </header>
 
@@ -203,50 +287,77 @@ export default function AppShell({
         {children}
       </main>
 
-      {/* Mobile Floating Frosted Bottom Navbar (replaces sidebar on mobile) */}
+      {/* Mobile Floating Liquid Glass Bottom Navbar (replaces sidebar on mobile) */}
       <footer className="md:hidden fixed bottom-0 left-0 right-0 z-40 pointer-events-none">
         <div className="max-w-md mx-auto px-page-margin pb-gutter-md flex items-center justify-center">
-          <nav
-            aria-label="Mobile primary navigation"
-            className="pointer-events-auto inline-flex items-center gap-gutter-lg px-gutter-md py-gutter-sm rounded-full bg-light-surface/85 backdrop-blur-md border border-light-outline shadow-md"
+          <GlassSurface
+            width="auto"
+            height="auto"
+            borderRadius={36}
+            distortionScale={-160}
+            displace={0.5}
+            backgroundOpacity={0.18}
+            saturation={1.2}
+            borderWidth={0.08}
+            blur={11}
+            className="pointer-events-auto"
           >
-            <button
-              type="button"
-              aria-label="Home"
-              aria-current={isHomeSection ? 'page' : undefined}
-              onClick={() => onSelectView(isHomeSection ? activeView : 'dashboard')}
-              className={`w-14 h-14 rounded-full inline-flex items-center justify-center transition-colors duration-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-                isHomeSection
-                  ? 'bg-light-surface-variant text-light-on-surface'
-                  : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant'
-              }`}
+            <nav
+              ref={mobileNavRef}
+              aria-label="Mobile primary navigation"
+              className="relative inline-flex items-center gap-gutter-lg px-gutter-xs py-0.5"
             >
-              <Home className="w-7 h-7" aria-hidden="true" />
-            </button>
+              {mobileIndicator.ready && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-0.5 rounded-full bg-light-surface-variant/80 pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{
+                    width: mobileIndicator.width,
+                    height: mobileIndicator.height,
+                    transform: `translateX(${mobileIndicator.left}px)`,
+                  }}
+                />
+              )}
+              <button
+                ref={homeBtnRef}
+                type="button"
+                aria-label="Home"
+                aria-current={isHomeSection ? 'page' : undefined}
+                onClick={() => onSelectView(isHomeSection ? activeView : 'dashboard')}
+                className={`relative z-[1] w-14 h-14 rounded-full inline-flex items-center justify-center transition-colors duration-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+                  isHomeSection
+                    ? 'text-light-on-surface'
+                    : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60'
+                }`}
+              >
+                <Home className="w-7 h-7" aria-hidden="true" />
+              </button>
 
-            <button
-              type="button"
-              aria-label="Add ingredient or recipe"
-              onClick={onPrimaryAdd}
-              className="w-14 h-14 rounded-full bg-lime text-on-lime inline-flex items-center justify-center shadow-sm transition-transform duration-state-change active:scale-95 hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
-            >
-              <Plus className="w-8 h-8" aria-hidden="true" />
-            </button>
+              <button
+                type="button"
+                aria-label="Add ingredient or recipe"
+                onClick={onPrimaryAdd}
+                className="relative z-[1] w-14 h-14 rounded-full bg-light-on-surface text-light-surface inline-flex items-center justify-center shadow-sm transition-transform duration-state-change active:scale-95 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              >
+                <Plus className="w-8 h-8" aria-hidden="true" />
+              </button>
 
-            <button
-              type="button"
-              aria-label="Recipes menu"
-              aria-current={isRecipeSection ? 'page' : undefined}
-              onClick={() => onSelectView(isRecipeSection ? activeView : 'discover')}
-              className={`w-14 h-14 rounded-full inline-flex items-center justify-center transition-colors duration-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-                isRecipeSection
-                  ? 'bg-light-surface-variant text-light-on-surface'
-                  : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant'
-              }`}
-            >
-              <Menu className="w-7 h-7" aria-hidden="true" />
-            </button>
-          </nav>
+              <button
+                ref={recipesBtnRef}
+                type="button"
+                aria-label="Recipes menu"
+                aria-current={isRecipeSection ? 'page' : undefined}
+                onClick={() => onSelectView(isRecipeSection ? activeView : 'discover')}
+                className={`relative z-[1] w-14 h-14 rounded-full inline-flex items-center justify-center transition-colors duration-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+                  isRecipeSection
+                    ? 'text-light-on-surface'
+                    : 'text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant/60'
+                }`}
+              >
+                <Menu className="w-7 h-7" aria-hidden="true" />
+              </button>
+            </nav>
+          </GlassSurface>
         </div>
       </footer>
     </div>
