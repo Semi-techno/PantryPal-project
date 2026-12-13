@@ -5,11 +5,18 @@ export default function RecipeListCard({
   saved = false,
   onToggleSave,
   onOpen,
+  embedded = false,
 }) {
   const isReady = (recipe.missingCount ?? 0) === 0;
 
   return (
-    <article className="rounded-xl bg-light-surface-variant border border-light-outline p-gutter-sm flex items-center justify-between gap-gutter-md transition-colors duration-state-change hover:bg-light-surface">
+    <article
+      className={
+        embedded
+          ? 'flex items-center justify-between gap-gutter-md h-full'
+          : 'rounded-xl bg-light-surface-variant border border-light-outline p-gutter-sm flex items-center justify-between gap-gutter-md transition-colors duration-state-change hover:bg-light-surface'
+      }
+    >
       <button
         type="button"
         onClick={() => onOpen?.(recipe)}

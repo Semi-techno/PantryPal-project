@@ -62,6 +62,7 @@ export default function IngredientRow({
   onReserve,
   onRemove,
   displayExpiry,
+  embedded = false,
 }) {
   const styles = TONE_STYLES[statusTone] ?? TONE_STYLES.fresh;
   const IconComp = pickIcon(item.name, item.zone);
@@ -69,7 +70,11 @@ export default function IngredientRow({
 
   return (
     <article
-      className={`rounded-xl border p-gutter-md flex flex-col gap-gutter-sm transition-all duration-state-change hover:shadow-sm ${styles.card}`}
+      className={
+        embedded
+          ? 'flex flex-col gap-gutter-sm h-full justify-between'
+          : `rounded-xl border p-gutter-md flex flex-col gap-gutter-sm transition-all duration-state-change hover:shadow-sm ${styles.card}`
+      }
     >
       <div className="flex items-center justify-between gap-gutter-sm">
         <div className="flex items-center gap-gutter-md min-w-0">

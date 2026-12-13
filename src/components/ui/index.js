@@ -8,3 +8,4 @@ export { default as IngredientRow } from './IngredientRow.jsx';
 export { default as RecipeListCard } from './RecipeListCard.jsx';
 export { default as FreshnessDonutChart } from './FreshnessDonutChart.jsx';
 export { default as MonthlyStockChart } from './MonthlyStockChart.jsx';
+export { default as MagicBento } from './MagicBento.jsx';

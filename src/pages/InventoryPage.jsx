@@ -18,13 +18,13 @@ import {
 import AppShell from '../components/AppShell.jsx';
 import {
   Button,
-  Card,
   JellyRadio,
   EmptyState,
   IngredientRow,
   RecipeListCard,
   FreshnessDonutChart,
   MonthlyStockChart,
+  MagicBento,
 } from '../components/ui/index.js';
 import SmartInputModal from '../components/SmartInputModal.jsx';
 import AddItemModal from '../components/AddItemModal.jsx';
@@ -150,6 +150,13 @@ const INITIAL_RECIPES = [
 ];
 
 const ZONE_LABELS = ['All Items', 'Main Pantry', 'Fridge', 'Spices', 'Freezer'];
+
+const TONE_SURFACES = {
+  fresh: '#D9FEB4',
+  good: '#F9FEB4',
+  expiring: '#FFDBCF',
+  frozen: '#F2F2F2',
+};
 
 function mapFreshnessBucket(item) {
   if (item.freshness === 'Expiring Soon' || item.tone === 'danger') return 'expiring';
@@ -368,123 +375,147 @@ export default function InventoryPage({ account, user, onLogout }) {
               onSecondaryAction={() => setSmartInputOpen(true)}
             />
           ) : (
-            <section
-              aria-label="Pantry dashboard overview"
-              className="grid grid-cols-2 lg:grid-cols-12 gap-gutter-md md:gap-gutter-lg items-stretch"
-            >
-              {/* Pantry Freshness + Donut Chart */}
-              <Card className="col-span-2 lg:col-span-6 flex items-center justify-between gap-gutter-md">
-                <div className="flex flex-col gap-gutter-xs min-w-0">
-                  <h2 className="font-headline text-headline-md text-light-on-surface">
-                    Pantry freshness
-                  </h2>
-                  <span className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface tabular-nums">
-                    {freshnessStats.total}
-                  </span>
-                  <p className="font-body text-body-sm md:text-body-md text-light-on-surface-variant">
-                    tracked ingredients
-                  </p>
+            <section aria-label="Pantry dashboard overview">
+              <MagicBento
+                theme="light"
+                glowColor="#6CC000"
+                columns={4}
+                rowHeight={200}
+                gap={16}
+                radius={20}
+                autoHeight
+                enableBorderGlow
+                enableSpotlight
+                spotlightRadius={320}
+                clickEffect
+                items={[
+                  {
+                    id: 'pantry-freshness',
+                    colSpan: 2,
+                    content: (
+                      <div className="flex items-center justify-between gap-gutter-md h-full">
+                        <div className="flex flex-col gap-gutter-xs min-w-0">
+                          <h2 className="font-headline text-headline-md text-light-on-surface">
+                            Pantry freshness
+                          </h2>
+                          <span className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface tabular-nums">
+                            {freshnessStats.total}
+                          </span>
+                          <p className="font-body text-body-sm md:text-body-md text-light-on-surface-variant">
+                            tracked ingredients
+                          </p>
 
-                  <ul className="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-xs pt-gutter-sm">
-                    <li className="flex items-center gap-gutter-xs">
-                      <span className="w-2.5 h-2.5 rounded-full bg-fresh shrink-0" aria-hidden="true" />
-                      <span className="font-body text-body-sm text-light-on-surface tabular-nums">
-                        Fresh ({freshnessStats.freshPct}%)
-                      </span>
-                    </li>
-                    <li className="flex items-center gap-gutter-xs">
-                      <span className="w-2.5 h-2.5 rounded-full bg-good shrink-0" aria-hidden="true" />
-                      <span className="font-body text-body-sm text-light-on-surface tabular-nums">
-                        Good ({freshnessStats.goodPct}%)
-                      </span>
-                    </li>
-                    <li className="flex items-center gap-gutter-xs">
-                      <span className="w-2.5 h-2.5 rounded-full bg-expiring shrink-0" aria-hidden="true" />
-                      <span className="font-body text-body-sm text-light-on-surface tabular-nums">
-                        Expiring ({freshnessStats.expiringPct}%)
-                      </span>
-                    </li>
-                  </ul>
-                </div>
+                          <ul className="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-xs pt-gutter-sm">
+                            <li className="flex items-center gap-gutter-xs">
+                              <span className="w-2.5 h-2.5 rounded-full bg-fresh shrink-0" aria-hidden="true" />
+                              <span className="font-body text-body-sm text-light-on-surface tabular-nums">
+                                Fresh ({freshnessStats.freshPct}%)
+                              </span>
+                            </li>
+                            <li className="flex items-center gap-gutter-xs">
+                              <span className="w-2.5 h-2.5 rounded-full bg-good shrink-0" aria-hidden="true" />
+                              <span className="font-body text-body-sm text-light-on-surface tabular-nums">
+                                Good ({freshnessStats.goodPct}%)
+                              </span>
+                            </li>
+                            <li className="flex items-center gap-gutter-xs">
+                              <span className="w-2.5 h-2.5 rounded-full bg-expiring shrink-0" aria-hidden="true" />
+                              <span className="font-body text-body-sm text-light-on-surface tabular-nums">
+                                Expiring ({freshnessStats.expiringPct}%)
+                              </span>
+                            </li>
+                          </ul>
+                        </div>
 
-                <FreshnessDonutChart
-                  freshPct={freshnessStats.freshPct}
-                  goodPct={freshnessStats.goodPct}
-                  expiringPct={freshnessStats.expiringPct}
-                />
-              </Card>
-
-              {/* Right Column: Use Now! + Fresh Metric */}
-              <div className="col-span-2 lg:col-span-6 grid grid-cols-2 gap-gutter-md md:gap-gutter-lg">
-                <Card
-                  variant="lime"
-                  className="col-span-1 flex flex-col justify-between min-h-[10rem] md:aspect-square"
-                >
-                  <header>
-                    <div className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
-                      <h2 className="font-headline text-headline-md text-on-lime">use now!</h2>
-                      <ClockAlert className="w-5 h-5 text-on-lime shrink-0" aria-hidden="true" />
-                    </div>
-                    <p className="font-body text-body-sm text-on-lime-tint">Priority items</p>
-                  </header>
-                  <ul className="flex flex-col gap-1 pt-gutter-md">
-                    {expiringItems.length > 0 ? (
-                      expiringItems.map((it) => (
-                        <li
-                          key={it.id}
-                          className="font-body text-body-sm md:text-body-md text-on-lime truncate"
-                        >
-                          • {it.name}
-                        </li>
-                      ))
-                    ) : (
-                      <li className="font-body text-body-sm text-on-lime-tint">
-                        Nothing expiring soon!
-                      </li>
-                    )}
-                  </ul>
-                </Card>
-
-                <Card
-                  variant="fresh"
-                  className="col-span-1 flex flex-col justify-between min-h-[10rem] md:aspect-square"
-                >
-                  <header className="flex items-center justify-between gap-gutter-xs">
-                    <h2 className="font-headline text-headline-md text-on-fresh">fresh</h2>
-                    <Leaf className="w-5 h-5 text-on-fresh shrink-0" aria-hidden="true" />
-                  </header>
-                  <div className="flex flex-col">
-                    <span className="font-display text-display-lg-mobile md:text-display-lg text-on-fresh tabular-nums">
-                      {freshnessStats.fresh}
-                    </span>
-                    <span className="font-body text-body-sm md:text-body-md text-on-fresh">
-                      stocked &amp; fresh
-                    </span>
-                  </div>
-                </Card>
-              </div>
-
-              {/* Monthly Stock Chart */}
-              <Card className="col-span-2 lg:col-span-12">
-                <header className="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
-                  <h2 className="font-headline text-headline-md text-light-on-surface">
-                    Monthly stock
-                  </h2>
-                  <div className="flex items-center gap-gutter-lg shrink-0">
-                    <div className="flex items-center gap-gutter-xs">
-                      <span className="w-3 h-3 rounded-sm bg-lime shrink-0" aria-hidden="true" />
-                      <span className="font-label text-label-md text-light-on-surface">Used</span>
-                    </div>
-                    <div className="flex items-center gap-gutter-xs">
-                      <span className="w-3 h-3 rounded-sm bg-good shrink-0" aria-hidden="true" />
-                      <span className="font-label text-label-md text-light-on-surface">
-                        Remaining
-                      </span>
-                    </div>
-                  </div>
-                </header>
-                <MonthlyStockChart />
-              </Card>
+                        <FreshnessDonutChart
+                          freshPct={freshnessStats.freshPct}
+                          goodPct={freshnessStats.goodPct}
+                          expiringPct={freshnessStats.expiringPct}
+                        />
+                      </div>
+                    ),
+                  },
+                  {
+                    id: 'use-now',
+                    colSpan: 1,
+                    surface: '#99F63C',
+                    content: (
+                      <div className="flex flex-col justify-between h-full min-h-[10rem]">
+                        <header>
+                          <div className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
+                            <h2 className="font-headline text-headline-md text-on-lime">use now!</h2>
+                            <ClockAlert className="w-5 h-5 text-on-lime shrink-0" aria-hidden="true" />
+                          </div>
+                          <p className="font-body text-body-sm text-on-lime-tint">Priority items</p>
+                        </header>
+                        <ul className="flex flex-col gap-1 pt-gutter-md">
+                          {expiringItems.length > 0 ? (
+                            expiringItems.map((it) => (
+                              <li
+                                key={it.id}
+                                className="font-body text-body-sm md:text-body-md text-on-lime truncate"
+                              >
+                                • {it.name}
+                              </li>
+                            ))
+                          ) : (
+                            <li className="font-body text-body-sm text-on-lime-tint">
+                              Nothing expiring soon!
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    ),
+                  },
+                  {
+                    id: 'fresh-count',
+                    colSpan: 1,
+                    surface: '#D9FEB4',
+                    content: (
+                      <div className="flex flex-col justify-between h-full min-h-[10rem]">
+                        <header className="flex items-center justify-between gap-gutter-xs">
+                          <h2 className="font-headline text-headline-md text-on-fresh">fresh</h2>
+                          <Leaf className="w-5 h-5 text-on-fresh shrink-0" aria-hidden="true" />
+                        </header>
+                        <div className="flex flex-col">
+                          <span className="font-display text-display-lg-mobile md:text-display-lg text-on-fresh tabular-nums">
+                            {freshnessStats.fresh}
+                          </span>
+                          <span className="font-body text-body-sm md:text-body-md text-on-fresh">
+                            stocked &amp; fresh
+                          </span>
+                        </div>
+                      </div>
+                    ),
+                  },
+                  {
+                    id: 'monthly-stock',
+                    colSpan: 4,
+                    content: (
+                      <div className="flex flex-col h-full">
+                        <header className="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+                          <h2 className="font-headline text-headline-md text-light-on-surface">
+                            Monthly stock
+                          </h2>
+                          <div className="flex items-center gap-gutter-lg shrink-0">
+                            <div className="flex items-center gap-gutter-xs">
+                              <span className="w-3 h-3 rounded-sm bg-lime shrink-0" aria-hidden="true" />
+                              <span className="font-label text-label-md text-light-on-surface">Used</span>
+                            </div>
+                            <div className="flex items-center gap-gutter-xs">
+                              <span className="w-3 h-3 rounded-sm bg-good shrink-0" aria-hidden="true" />
+                              <span className="font-label text-label-md text-light-on-surface">
+                                Remaining
+                              </span>
+                            </div>
+                          </div>
+                        </header>
+                        <MonthlyStockChart />
+                      </div>
+                    ),
+                  },
+                ]}
+              />
             </section>
           )}
         </>
@@ -668,23 +699,43 @@ export default function InventoryPage({ account, user, onLogout }) {
               }}
             />
           ) : (
-            <section
-              aria-label="Pantry ingredients"
-              className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md"
-            >
-              {filteredItems.map((it) => (
-                <IngredientRow
-                  key={it.id}
-                  item={it}
-                  statusTone={it.tone === 'frozen' ? 'frozen' : mapFreshnessBucket(it)}
-                  reservedAmount={hasReservation(it) ? it.reservedQty : 0}
-                  displayExpiry={it.expiry ? `Exp ${it.expiry}` : it.status}
-                  onDecrement={(row) => handleAdjustQty(row, -1)}
-                  onIncrement={(row) => handleAdjustQty(row, 1)}
-                  onReserve={(row) => setReserveItemId(row.id)}
-                  onRemove={handleRemoveItem}
-                />
-              ))}
+            <section aria-label="Pantry ingredients">
+              <MagicBento
+                theme="light"
+                glowColor="#6CC000"
+                columns={2}
+                minCellWidth={300}
+                minPairWidth={300}
+                rowHeight={124}
+                gap={16}
+                radius={18}
+                autoHeight
+                enableBorderGlow
+                enableSpotlight
+                spotlightRadius={280}
+                clickEffect
+                items={filteredItems.map((it) => {
+                  const statusTone = it.tone === 'frozen' ? 'frozen' : mapFreshnessBucket(it);
+                  return {
+                    id: it.id,
+                    surface: TONE_SURFACES[statusTone] || TONE_SURFACES.fresh,
+                    contentClassName: 'p-gutter-md',
+                    content: (
+                      <IngredientRow
+                        item={it}
+                        embedded
+                        statusTone={statusTone}
+                        reservedAmount={hasReservation(it) ? it.reservedQty : 0}
+                        displayExpiry={it.expiry ? `Exp ${it.expiry}` : it.status}
+                        onDecrement={(row) => handleAdjustQty(row, -1)}
+                        onIncrement={(row) => handleAdjustQty(row, 1)}
+                        onReserve={(row) => setReserveItemId(row.id)}
+                        onRemove={handleRemoveItem}
+                      />
+                    ),
+                  };
+                })}
+              />
             </section>
           )}
         </>
@@ -734,67 +785,83 @@ export default function InventoryPage({ account, user, onLogout }) {
             />
           ) : (
             <>
-              {/* Featured Recipe Banner Card */}
-              <article
-                role="button"
-                tabIndex={0}
-                onClick={() => setSelectedRecipe(featuredRecipe)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') setSelectedRecipe(featuredRecipe);
-                }}
-                className="rounded-xl bg-light-surface-variant border border-light-outline overflow-hidden shadow-sm cursor-pointer transition-shadow duration-state-change hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary grid grid-cols-1 md:grid-cols-12"
-              >
-                <div className="md:col-span-5">
-                  <img
-                    src={featuredRecipe.image}
-                    alt={featuredRecipe.title}
-                    className="w-full h-52 md:h-full object-cover"
-                  />
-                </div>
-                <div className="md:col-span-7 p-gutter-lg flex flex-col justify-between gap-gutter-md">
-                  <div className="flex flex-col gap-gutter-xs">
-                    <div className="flex items-center justify-between gap-gutter-sm">
-                      <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
-                        FEATURED RECIPE
-                      </span>
-                      <span className="px-gutter-sm py-gutter-xs rounded-full bg-lime text-on-lime font-label text-label-sm uppercase shrink-0 tabular-nums">
-                        {featuredRecipe.time}
-                      </span>
-                    </div>
-                    <h2 className="font-headline text-headline-lg text-light-on-surface">
-                      {featuredRecipe.title}
-                    </h2>
-                    <p className="font-body text-body-md text-light-on-surface-variant">
-                      {featuredRecipe.subtitle}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-gutter-xs">
-                    <span className="px-gutter-sm py-0.5 rounded-full bg-lime text-on-lime font-label text-label-sm shrink-0">
-                      Ready
-                    </span>
-                    <span className="font-body text-body-sm text-light-on-surface-variant">
-                      {featuredRecipe.time} · {featuredRecipe.servings}
-                    </span>
-                  </div>
-                </div>
-              </article>
-
-              <section aria-label="More to cook" className="flex flex-col gap-gutter-md">
-                <h2 className="font-headline text-headline-md text-light-on-surface">
-                  More to cook
-                </h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
-                  {moreRecipes.map((recipe) => (
-                    <RecipeListCard
-                      key={recipe.id}
-                      recipe={recipe}
-                      saved={savedRecipeIds.includes(recipe.id)}
-                      onToggleSave={handleToggleSaveRecipe}
-                      onOpen={setSelectedRecipe}
-                    />
-                  ))}
-                </div>
-              </section>
+            <section aria-label="Discover recipes">
+              <MagicBento
+                theme="light"
+                glowColor="#6CC000"
+                columns={2}
+                minCellWidth={300}
+                minPairWidth={300}
+                rowHeight={108}
+                gap={16}
+                radius={20}
+                autoHeight
+                enableBorderGlow
+                enableSpotlight
+                spotlightRadius={300}
+                clickEffect
+                items={[
+                  {
+                    id: `featured-${featuredRecipe.id}`,
+                    colSpan: 2,
+                    surface: '#F2F2F2',
+                    contentClassName: 'p-0',
+                    onClick: () => setSelectedRecipe(featuredRecipe),
+                    content: (
+                      <div className="grid grid-cols-1 md:grid-cols-12 h-full">
+                        <div className="md:col-span-5">
+                          <img
+                            src={featuredRecipe.image}
+                            alt={featuredRecipe.title}
+                            className="w-full h-52 md:h-full object-cover"
+                          />
+                        </div>
+                        <div className="md:col-span-7 p-gutter-lg flex flex-col justify-between gap-gutter-md">
+                          <div className="flex flex-col gap-gutter-xs">
+                            <div className="flex items-center justify-between gap-gutter-sm">
+                              <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
+                                FEATURED RECIPE
+                              </span>
+                              <span className="px-gutter-sm py-gutter-xs rounded-full bg-lime text-on-lime font-label text-label-sm uppercase shrink-0 tabular-nums">
+                                {featuredRecipe.time}
+                              </span>
+                            </div>
+                            <h2 className="font-headline text-headline-lg text-light-on-surface">
+                              {featuredRecipe.title}
+                            </h2>
+                            <p className="font-body text-body-md text-light-on-surface-variant">
+                              {featuredRecipe.subtitle}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-gutter-xs">
+                            <span className="px-gutter-sm py-0.5 rounded-full bg-lime text-on-lime font-label text-label-sm shrink-0">
+                              Ready
+                            </span>
+                            <span className="font-body text-body-sm text-light-on-surface-variant">
+                              {featuredRecipe.time} · {featuredRecipe.servings}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ),
+                  },
+                  ...moreRecipes.map((recipe) => ({
+                    id: recipe.id,
+                    surface: '#F2F2F2',
+                    contentClassName: 'p-gutter-sm',
+                    content: (
+                      <RecipeListCard
+                        recipe={recipe}
+                        embedded
+                        saved={savedRecipeIds.includes(recipe.id)}
+                        onToggleSave={handleToggleSaveRecipe}
+                        onOpen={setSelectedRecipe}
+                      />
+                    ),
+                  })),
+                ]}
+              />
+            </section>
             </>
           )}
         </>
@@ -850,19 +917,36 @@ export default function InventoryPage({ account, user, onLogout }) {
               onAction={() => setActiveView('discover')}
             />
           ) : (
-            <section
-              aria-label="Saved recipes list"
-              className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md"
-            >
-              {savedRecipes.map((recipe) => (
-                <RecipeListCard
-                  key={recipe.id}
-                  recipe={recipe}
-                  saved
-                  onToggleSave={handleToggleSaveRecipe}
-                  onOpen={setSelectedRecipe}
-                />
-              ))}
+            <section aria-label="Saved recipes list">
+              <MagicBento
+                theme="light"
+                glowColor="#6CC000"
+                columns={2}
+                minCellWidth={300}
+                minPairWidth={300}
+                rowHeight={108}
+                gap={16}
+                radius={20}
+                autoHeight
+                enableBorderGlow
+                enableSpotlight
+                spotlightRadius={280}
+                clickEffect
+                items={savedRecipes.map((recipe) => ({
+                  id: recipe.id,
+                  surface: '#F2F2F2',
+                  contentClassName: 'p-gutter-sm',
+                  content: (
+                    <RecipeListCard
+                      recipe={recipe}
+                      embedded
+                      saved
+                      onToggleSave={handleToggleSaveRecipe}
+                      onOpen={setSelectedRecipe}
+                    />
+                  ),
+                }))}
+              />
             </section>
           )}
         </>

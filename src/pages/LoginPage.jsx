@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Eye, EyeOff, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
-import { BrandLogo, Button } from '../components/ui/index.js';
+import { Eye, EyeOff, ArrowLeft, Loader2, CheckCircle2, Leaf } from 'lucide-react';
+import { BrandLogo, Button, MagicBento } from '../components/ui/index.js';
 import { supabase, isSupabaseConfigured } from '../utils/supabaseClient.js';
 
 const HERO_IMAGE =
@@ -214,13 +214,57 @@ export default function LoginPage({ onLogin, onBack, initialMode = 'login' }) {
           </button>
         </div>
 
-        <div className="rounded-xl overflow-hidden border border-light-outline shadow-sm bg-light-surface">
-          <img
-            src={HERO_IMAGE}
-            alt="Fresh vegetables, greens, and glass pantry jars on a sunlit counter"
-            className="w-full aspect-[4/3] object-cover"
-          />
-        </div>
+        <MagicBento
+          theme="light"
+          glowColor="#6CC000"
+          columns={2}
+          rowHeight={180}
+          gap={14}
+          radius={20}
+          enableBorderGlow
+          enableSpotlight
+          enableTilt
+          clickEffect
+          items={[
+            {
+              id: 'kitchen-hero',
+              colSpan: 2,
+              rowSpan: 2,
+              image: HERO_IMAGE,
+              icon: <Leaf className="w-4 h-4" aria-hidden="true" />,
+              label: 'PantryPal',
+              title: 'Freshness at a glance',
+              description: 'Snap groceries and track expiry dates before ingredients spoil.',
+            },
+            {
+              id: 'health-score',
+              colSpan: 1,
+              surface: '#D9FEB4',
+              content: (
+                <div className="flex flex-col justify-between h-full">
+                  <span className="font-label text-label-sm uppercase text-on-fresh">
+                    Pantry Health
+                  </span>
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-display text-display-lg-mobile text-on-fresh tabular-nums">
+                      94%
+                    </span>
+                    <span className="font-body text-body-sm text-on-fresh/80">
+                      Stocked &amp; optimal
+                    </span>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              id: 'weekly-savings',
+              colSpan: 1,
+              title: 'Weekly savings',
+              description: 'Less waste each week',
+              visual: 'dashboard',
+            },
+          ]}
+        />
 
         <div className="flex flex-col gap-gutter-sm">
           <h2 className="font-headline text-headline-lg text-light-on-surface text-balance">
