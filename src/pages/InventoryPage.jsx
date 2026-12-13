@@ -3,6 +3,7 @@ import {
   Plus,
   ScanLine,
   Search,
+  SlidersHorizontal,
   ClockAlert,
   Leaf,
   Sparkles,
@@ -18,7 +19,7 @@ import AppShell from '../components/AppShell.jsx';
 import {
   Button,
   Card,
-  FreshnessChip,
+  JellyRadio,
   EmptyState,
   IngredientRow,
   RecipeListCard,
@@ -550,57 +551,105 @@ export default function InventoryPage({ account, user, onLogout }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter by freshness">
-              <FreshnessChip
-                tone="all"
-                label="All"
-                count={freshnessStats.total}
-                showFilterIcon
-                active={freshnessFilter === 'all'}
-                onClick={() => setFreshnessFilter('all')}
-              />
-              <FreshnessChip
-                tone="fresh"
-                label="fresh"
-                count={freshnessStats.fresh}
-                active={freshnessFilter === 'fresh'}
-                onClick={() => setFreshnessFilter('fresh')}
-              />
-              <FreshnessChip
-                tone="good"
-                label="good"
-                count={freshnessStats.good}
-                active={freshnessFilter === 'good'}
-                onClick={() => setFreshnessFilter('good')}
-              />
-              <FreshnessChip
-                tone="expiring"
-                label="expiring"
-                count={freshnessStats.expiring}
-                active={freshnessFilter === 'expiring'}
-                onClick={() => setFreshnessFilter('expiring')}
+            <div className="overflow-x-auto -mx-1 px-1">
+              <JellyRadio
+                ariaLabel="Filter by freshness"
+                value={freshnessFilter}
+                onChange={(val) => setFreshnessFilter(val)}
+                size="sm"
+                gap={8}
+                radius={14}
+                swell={0.14}
+                barge={4}
+                shrink={0.04}
+                chipColor="#F2F2F2"
+                activeColor="#1A1A1A"
+                textColor="#5C6159"
+                activeTextColor="#FFFFFF"
+                items={[
+                  {
+                    value: 'all',
+                    chipColor: '#F2F2F2',
+                    activeColor: '#1A1A1A',
+                    textColor: '#1A1A1A',
+                    activeTextColor: '#FFFFFF',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-5 h-5 rounded-full inline-flex items-center justify-center font-label text-label-sm tabular-nums bg-light-surface text-light-on-surface">
+                          {freshnessStats.total}
+                        </span>
+                        <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>All</span>
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'fresh',
+                    chipColor: '#D9FEB4',
+                    activeColor: '#99F63C',
+                    textColor: '#2A5000',
+                    activeTextColor: '#1A1A1A',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-5 h-5 rounded-full inline-flex items-center justify-center font-label text-label-sm tabular-nums bg-fresh/90 text-on-lime">
+                          {freshnessStats.fresh}
+                        </span>
+                        <span>fresh</span>
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'good',
+                    chipColor: '#F9FEB4',
+                    activeColor: '#F6E73C',
+                    textColor: '#353100',
+                    activeTextColor: '#1A1A1A',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-5 h-5 rounded-full inline-flex items-center justify-center font-label text-label-sm tabular-nums bg-good/90 text-on-good">
+                          {freshnessStats.good}
+                        </span>
+                        <span>good</span>
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'expiring',
+                    chipColor: '#FFDBCF',
+                    activeColor: '#F66E3C',
+                    textColor: '#5C1900',
+                    activeTextColor: '#1A1A1A',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-5 h-5 rounded-full inline-flex items-center justify-center font-label text-label-sm tabular-nums bg-expiring/90 text-on-lime">
+                          {freshnessStats.expiring}
+                        </span>
+                        <span>expiring</span>
+                      </span>
+                    ),
+                  },
+                ]}
               />
             </div>
 
             {/* Zone Filter Pills */}
-            <div className="flex items-center gap-gutter-xs overflow-x-auto pb-1">
-              {ZONE_LABELS.map((zone) => {
-                const active = zoneFilter === zone;
-                return (
-                  <button
-                    key={zone}
-                    type="button"
-                    onClick={() => setZoneFilter(zone)}
-                    className={`px-3 py-1 rounded-full font-label text-body-sm whitespace-nowrap transition-colors ${
-                      active
-                        ? 'bg-light-primary text-light-on-primary'
-                        : 'bg-light-surface-variant text-light-on-surface-variant hover:text-light-on-surface'
-                    }`}
-                  >
-                    {zone}
-                  </button>
-                );
-              })}
+            <div className="overflow-x-auto pb-1 -mx-1 px-1">
+              <JellyRadio
+                ariaLabel="Filter by storage zone"
+                value={zoneFilter}
+                onChange={(val) => setZoneFilter(val)}
+                items={ZONE_LABELS}
+                size="sm"
+                gap={8}
+                radius={14}
+                swell={0.14}
+                barge={4}
+                shrink={0.04}
+                chipColor="#F2F2F2"
+                activeColor="#1A1A1A"
+                textColor="#5C6159"
+                activeTextColor="#FFFFFF"
+              />
             </div>
           </div>
 
@@ -769,29 +818,27 @@ export default function InventoryPage({ account, user, onLogout }) {
           </header>
 
           {/* Filter Chips */}
-          <div className="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter saved recipes">
-            {[
-              { id: 'all', label: 'All' },
-              { id: 'quick', label: 'Under 20m' },
-              { id: 'ready', label: 'Ready' },
-            ].map((chip) => {
-              const active = savedFilter === chip.id;
-              return (
-                <button
-                  key={chip.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSavedFilter(chip.id)}
-                  className={`px-gutter-md py-gutter-xs rounded-full font-label text-label-md shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-                    active
-                      ? 'bg-lime text-on-lime'
-                      : 'bg-light-surface-variant border border-light-outline text-light-on-surface-variant hover:text-light-on-surface'
-                  }`}
-                >
-                  {chip.label}
-                </button>
-              );
-            })}
+          <div className="overflow-x-auto -mx-1 px-1">
+            <JellyRadio
+              ariaLabel="Filter saved recipes"
+              value={savedFilter}
+              onChange={(val) => setSavedFilter(val)}
+              size="sm"
+              gap={8}
+              radius={14}
+              swell={0.14}
+              barge={4}
+              shrink={0.04}
+              chipColor="#F2F2F2"
+              activeColor="#99F63C"
+              textColor="#5C6159"
+              activeTextColor="#1A1A1A"
+              items={[
+                { value: 'all', label: 'All' },
+                { value: 'quick', label: 'Under 20m' },
+                { value: 'ready', label: 'Ready' },
+              ]}
+            />
           </div>
 
           {savedRecipes.length === 0 ? (
