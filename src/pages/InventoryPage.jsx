@@ -1080,6 +1080,7 @@ export default function InventoryPage({ account, user, onLogout }) {
       />
 
       <ReserveModal
+        open={Boolean(activeReserveTarget)}
         item={activeReserveTarget}
         onClose={() => setReserveItemId(null)}
         onReserve={handleConfirmReserve}
